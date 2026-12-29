@@ -1,0 +1,51 @@
+﻿# CodeDNA
+
+[Open the research workspace](https://cianmanrun.github.io/CodeDNA/app/) · [Original question](https://x.com/toly/status/2102114612498116962) · [Methods](https://cianmanrun.github.io/CodeDNA/app/#/methods)
+
+An interactive history of Rust source in the Solana Labs and Agave validator lineage. Independent of Solana Labs, Anza and Anatoly Yakovenko. No credentials or wallet required.
+
+**Entry point** — The complete application lives in `app/`. The repository root only redirects to that folder. Replace the root index with a separate introduction when ready. Link to `./app/` from that page. Keep the relative URLs in the application.
+
+## Run and publish
+
+Run `python -m http.server 8080 --bind 127.0.0.1` from this directory and visit http://127.0.0.1:8080/app/ in a current browser. Use HTTP for module imports and fetch. No build or external APIs are required. GitHub Pages can serve the root of main with .nojekyll. Use a host that serves .js as JavaScript and .gz as binary. The app also handles automatically decompressed responses.
+
+## Research scope
+
+12 fully indexed source snapshots span v0.1.1 through v4.5.2. The 645 stable tags in the release table use direct, adjacent version-order comparisons. Prereleases are excluded. The repository cutoff is v1.17.25. All earlier matching tags come from solana-labs/solana and later tags from anza-xyz/agave. Git tag commit dates may differ from announcements. The selected snapshot defaults to v4.3.0.
+
+Overview and Explorer count nonblank Rust lines, including braces, comments and tests. The 2,830 lines for Anatoly Yakovenko are a last-touch count at Agave v4.3.0. Do not interpret 0.47% as his original code's survival rate. Git's default blame follows full-file renames. Whitespace changes can affect attribution. Author names use Git's mailmap-aware field grouped case-insensitively. This does not resolve every alias or distinguish different people sharing a name. Bot authors are included.
+
+Compare matches the multiset of originating commit, original path and original line number. It pairs duplicates one to one. A change of attribution may represent a move, formatting, rewriting or actual deletion. Release diffs include physical blank lines. Mini charts show the 12 tagged observations, equally spaced by snapshot. Author icons are deterministic name patterns. The moving double helix is illustrative.
+
+## Reproduce the data
+
+Use Python 3.11+, Git, and an empty working directory outside this repository for the bare clone and cache. The commands below assume the current directory is the CodeDNA checkout. A complete clone is required. No upstream code is compiled or executed.
+
+```sh
+git clone --bare --no-tags --single-branch --branch master https://github.com/anza-xyz/agave.git ../validator.git
+git -C ../validator.git fetch origin '+refs/tags/*:refs/tags/*'
+git -C ../validator.git fetch --no-tags https://github.com/solana-labs/solana.git '+refs/tags/v*:refs/tags/legacy/v*'
+git -C ../validator.git commit-graph write --reachable --changed-paths
+python releases.py ../validator.git
+python blame.py ../validator.git ../cache v4.3.0 v4.5.2 v4.4.0 v4.2.0 v3.0.0 v2.0.0 v1.18.26 legacy/v1.14.0 legacy/v1.8.0 legacy/v1.0.0 legacy/v0.20.0 legacy/v0.1.1
+python indexer.py ../validator.git ../cache
+python summary.py
+python check.py
+```
+
+Set JOBS to limit concurrent git blame processes. Preserve the tag hashes in app/data/index.json and app/data/releases.json when reproducing this publication. For a new snapshot, add its tag to blame.py arguments and to the indexer default list, update the stable release cutoff in releases.py, and update document text and regression expectations. Include the upstream license in the snapshot folder. Keep the raw blame cache outside the served site. It contains Git metadata excluded from the web build.
+
+`python check.py` checks source row coverage, totals, attribution and the release ID for every snapshot. To run browser tests install Playwright for Python and Chrome, then run `python test_ui.py http://127.0.0.1:8080/app/` while the server runs.
+
+## Files
+
+- app/data/index.json contains snapshot statistics and immutable commit references.
+- app/data/releases.json contains adjacent Git diff --numstat -M50% results restricted to *.rs.
+- Each lines.gz is gzip JSON. The files, authors and commits arrays use zero-based indices. Each commit is [hash, author index, author time in UTC seconds, subject excerpt]. Each file has ordered blocks [first physical line, count, commit index, first original line, optional original path]. Line numbers are one-based.
+- Each text.gz contains corresponding arrays of physical source lines without terminators. summary.json is the initial view. No source text download is required to display Overview.
+
+## Credits
+
+Validator source extracts and attribution records are derived from [Solana Labs](https://github.com/solana-labs/solana) and [Agave](https://github.com/anza-xyz/agave). Source lines were split, serialized and compressed for research. Upstream notices are included in each version folder and the Apache License 2.0 is in app/assets/apache.txt. Geist and Geist Mono are distributed under the included font licenses. The public profile thumbnail and short quotation attribute the linked X post to @toly. No endorsement is implied.
+
