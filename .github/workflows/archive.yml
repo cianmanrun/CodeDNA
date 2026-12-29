@@ -1,0 +1,38 @@
+name: Prepare GitRelic editions
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'app/editions/**'
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: gitrelic-editions
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Prepare and restore before publication
+        run: |
+          python3 archive.py prepare HEAD
+          python3 archive.py verify
+          git add app/editions
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Append verified GitRelic edition'
+          git push origin HEAD:main
+          echo "REBUILD=1" >> "$GITHUB_ENV"
+      - name: Refresh branch-based Pages deployment
+        if: env.REBUILD == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

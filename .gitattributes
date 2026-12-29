@@ -1,4 +1,5 @@
-﻿*.gz binary
+*.gz binary
+*.tar binary
 *.woff2 binary
 *.jpg binary
 *.js text eol=lf

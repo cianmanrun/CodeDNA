@@ -2,14 +2,15 @@ import {plate,bus,glyph,brand} from './art.js?v=4'
 import {records,exercises,chapters,glossary} from './writing.js?v=3'
 import {esc as e,num as n,pct,cohorts} from './data.js?v=7'
 import {token,bindAddress} from './token.js?v=6'
+import {archivePage} from './archive.js?v=1'
 const $=s=>document.querySelector(s)
 const pad=i=>String(i+1).padStart(2,'0')
 const guide=i=>'guide/'+records[i][0],note=i=>'notes/'+records[i][0]
 const groups=['Line origins','People & time','Release changes']
 const tools=['lines','contributors','releases','lab']
-const refs=['notes','figures','glossary','methods']
+const refs=['notes','figures','glossary','methods','archive']
 const art=['terminal','patch','files','search','branch','book','graph','repo','files','patch','branch','graph']
-export const sections={...Object.fromEntries(chapters.map(([id,t])=>[id,t])),...Object.fromEntries(records.flatMap((x,i)=>[[guide(i),x[1]],[note(i),x[1]]])),lab:'Survival lab',notes:'Research notes',figures:'List of figures',glossary:'Terms and notation',contents:'Contents'}
+export const sections={...Object.fromEntries(chapters.map(([id,t])=>[id,t])),...Object.fromEntries(records.flatMap((x,i)=>[[guide(i),x[1]],[note(i),x[1]]])),archive:'Onchain archive',lab:'Survival lab',notes:'Research notes',figures:'List of figures',glossary:'Terms and notation',contents:'Contents'}
 const strip=(left,right='')=>`<div class="strip"><b>${left}</b><span>${right}</span></div>`
 const tbl=(heads,body,kind="")=>`<div class="scroll ${kind}"><table><thead><tr>${heads.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body.map(row=>`<tr>${row.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
 const point=(i,a,prior,d)=>[
@@ -53,8 +54,8 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
   const ids=[0,1,2,3].map(i=>guide(i+j*4))
   if(!j)ids.splice(2,0,'lab')
   return navBlock(g,ids,[[6,9,10,4,5],[8,7,11,12],[6,8,9,11]][j])
- }).join('')+navBlock('Reference desk',refs,[4,2,13,1])+navBlock('Research tools',tools.slice(0,3),[6,7,5])+`<section class="navbox">${strip('Source snapshot')}<div class="choice">${version}${js(root(r)+'/tree/'+a.sha,a.sha.slice(0,8))}</div></section>`
- const crumb=ci>=0?'Chapter '+pad(ci)+' of 06':gi>=0?'Guide '+pad(gi)+' of 12':ni>=0?'Note '+pad(ni)+' of 12':tag
+ }).join('')+navBlock('Reference desk',refs,[4,2,13,1,4])+navBlock('Research tools',tools.slice(0,3),[6,7,5])+`<section class="navbox">${strip('Source snapshot')}<div class="choice">${version}${js(root(r)+'/tree/'+a.sha,a.sha.slice(0,8))}</div></section>`
+ const crumb=tab==='archive'?'GitRelic editions':ci>=0?'Chapter '+pad(ci)+' of 06':gi>=0?'Guide '+pad(gi)+' of 12':ni>=0?'Note '+pad(ni)+' of 12':tag
  function flow(nodes,labels,mini=false){
   return `<div class="flow ${mini?'mini':''}">${nodes.map(([id,name,value,to],i)=>`<div class="stage">${to?`<a href="${to}">`:'<div>'}${plate(id)}<b>${name}</b><span>${value}</span>${to?'</a>':'</div>'}<i></i></div>${i<labels.length?`<div class="connector"><span>${labels[i]}</span><i></i></div>`:''}`).join('')}</div>`
  }
@@ -65,8 +66,10 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
   <div class="ledger"><div>${bus}<b>Solana source history</b><span>Trace Anatoly Yakovenko’s first Rust patch from March 2018 to the selected release.</span></div>
   <div>First patch survival <strong>${k?`${p.left} ÷ 430 = ${pct(p.left,430)}`:'Before Mar 7, 2018'}</strong></div></div></div></section>`
  }
- const shortcuts=`${link('contents',glyph(0)+'Contents') }${link('glossary',glyph(1)+'Glossary')}${link('figures',glyph(2)+'Figures')}<button class="print">${glyph(3)}Print</button>`
+ const archiveLink=`<a class="archiveLink" href="${href('archive')}" ${tab==='archive'?'aria-current="page"':''}>${glyph(4)}Onchain archive</a>`
+ const shortcuts=`${archiveLink}${link('contents',glyph(0)+'Contents') }${link('glossary',glyph(1)+'Glossary')}${link('figures',glyph(2)+'Figures')}<button class="print">${glyph(3)}Print</button>`
  $('#main').innerHTML=`<header><a class="brand" aria-label="GitRelic home" href="${href('overview')}">${brand}</a>${top?'':'<span class="subtitle">An archaeology of Solana’s code.</span>'}<div class="util">${shortcuts}</div>${tokenbox()}<button id="menu" aria-expanded="false">${glyph(0)}Contents</button></header>
+ <div class="compactArchive">${archiveLink}</div>
  <div id="drawer" hidden><div class="util">${shortcuts}</div>${nav.replace('id="version"','id="smallVersion"')}</div>
  ${top?pipeline():`<div class="trail">${glyph(4)} ${link('overview','GitRelic')} <i>»</i> ${ni>=0?link('notes')+' <i>»</i> ':gi>=0?category+' <i>»</i> ':''}${pages[tab]}<small>${crumb}</small></div>`}
  <div class="cols"><nav aria-label="Contents">${nav}</nav><main>${top?'':strip(category,(ci>=0?pad(ci)+' / ':ni>=0?pad(ni)+' / ':'')+pages[tab])}<div id="paper" class="${top?'home':isTool?'tool':'article'}"></div></main></div>
@@ -242,7 +245,7 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
  }
  function reference(){
   if(tab==='glossary')return `<h1>Terms and notation</h1><p>Reading a Git history involves three different locations. There is the line you can see today, the row recorded in its original patch and the position where the same code appears in a later tag.</p><label class="lookup">Find a term <input id="lookup" type="search" placeholder="Try origin or patch"></label><div id="terms"></div><h2>Notation</h2>${tbl(['Symbol','Meaning'],[['A, B','Starting and ending line populations'],['M','Paired line origins'],['A − M','Unmatched earlier rows'],['B − M','Unmatched later rows'],['M ÷ A','Fraction surviving the interval']])}<p>${labLink} · ${link('methods')}</p>`
-  if(tab==='contents')return `<h1>Contents</h1><p>${link('overview','Opening question')} · ${link('figures')} · ${link('glossary')} · ${link('methods')}</p><h2>Chapters</h2>${tbl(['No.','Chapter','Question'],chapters.map(([id,t,h],i)=>[pad(i),link(id),h]))}<h2>Research tools</h2><p>${tools.map(t=>link(t)).join(' · ')}</p>${guidance()}<h2>Research notes</h2>${list(records.map((_,i)=>i))}`
+  if(tab==='contents')return `<h1>Contents</h1><p>${link('overview','Opening question')} · ${link('figures')} · ${link('glossary')} · ${link('methods')}</p><h2>Chapters</h2>${tbl(['No.','Chapter','Question'],chapters.map(([id,t,h],i)=>[pad(i),link(id),h]))}<h2>Research tools</h2><p>${[...tools,'archive'].map(t=>link(t)).join(' · ')}</p>${guidance()}<h2>Research notes</h2>${list(records.map((_,i)=>i))}`
   if(tab==='figures')return `<h1>List of figures</h1><p>Each figure opens at the selected snapshot. Use the series selectors to change the vertical measure, or download the two series together. Both measures show values for ${tag}.</p>${groups.map((g,j)=>`<h2>${g}</h2>${tbl(['Figure','Measure','First series','Second series','Download'],records.slice(j*4,j*4+4).map((t,z)=>{
    const i=j*4+z,v=data(i).find(x=>x[0]===tag)
    return [link(note(i),'Fig. '+pad(i),{figure:i+1}),t[3]+'<small>'+t[13]+'</small>',...[0,1].map(h=>figHead(i,h)+'<small>'+(v?n(v[h+1]):'Before comparison')+'</small>'),`<button data-file="${i}" aria-label="Download figure ${pad(i)} CSV">CSV</button>`]
@@ -348,6 +351,10 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
   if(tab==='lab')bindLab()
  }
  function show(){
+  if(tab==='archive'){
+   archivePage($('#paper'),q,chartResize.signal)
+   return
+  }
   $('#paper').innerHTML=top?home():ci>=0?chapter(ci):gi>=0?field(gi):ni>=0?study(ni):tab==='lab'?lab():reference()
   bind()
  }

@@ -17,6 +17,10 @@ The reading interface follows the layout of [Orb Economy](https://orbeconomy.com
 
 The active journal is assembled by app/journal.js with app/writing.js, app/art.js and app/journal.css. The main router and data tools are in app/app.js. The X handle is configured in app/token.js.
 
+## Onchain archive
+
+[Inspect editions](https://cianmanrun.github.io/CodeDNA/app/#/archive) and [verify or restore the packages](ARCHIVE.md). Source packages are prepared independently from mainnet publication.
+
 ## Live contract address
 
 The address register is address.json on the independent ca-live branch of cianmanrun/CodeDNA. GitHub Pages publishes main only. Use an authenticated GitHub CLI account with Contents write access. No write credentials are sent to visitors. Confirm the official mint independently before publishing. The client and publisher check that the base58 representation decodes to 32 bytes, which does not establish mint ownership or mainnet status.

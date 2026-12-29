@@ -36,7 +36,7 @@ const shapes={
  seq(6,i=>dot(27+i*12,[51,33,40,25,34,27][i]))+path('M47 62V66H33V69H80V66H65V62Z',mid),
  files:paper(42,5)+paper(30,9)+path('M12 23H41L47 29H92V68H12Z',mid)+path('M12 68L22 35H102L92 68Z',dark)+path('M24 38H98M33 44H54M32 47H48'),
  book:path('M5 20L31 12L56 22L82 12L106 20V66L82 59L56 69L31 59L5 66Z',mid)+path('M9 14L31 8L56 17L81 8L102 14V60L81 54L56 63L31 54L9 60Z',dark)+path('M56 17V63')+seq(9,i=>path(`M14 ${19+i*4}l17 -5l18 7M62 ${21+i*4}l19 -7l14 4`,'none',gray)),
- chip:seq(8,i=>path(`M${35+6*i} 7v61M22 ${16+6*i}h68`,'none',gray))+box(29,10,54,55,mid,ink)+box(33,14,46,47,black)+box(40,21,32,33,dark,ink)+path('M47 27H65L47 48H65M47 48L65 27H47')+dot(37,18),
+ chip:seq(8,i=>path(`M${35+6*i} 7v61M22 ${16+6*i}h68`,'none',gray))+box(29,10,54,55,mid,ink)+box(33,14,46,47,black)+box(40,21,32,33,dark,ink)+path('M49 27h17l-4 4H45zM45 35h17l4 4H49zM49 43h17l-4 4H45z',ink,'none')+dot(37,18),
 }
 export function plate(id){
  return `<svg class="plate" aria-hidden="true" viewBox="0 0 112 76" shape-rendering="crispEdges">${ground}${shapes[id]||shapes.terminal}</svg>`

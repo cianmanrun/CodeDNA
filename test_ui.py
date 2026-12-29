@@ -18,9 +18,9 @@ with sync_playwright() as pw:
   p.evaluate('document.fonts.ready')
   assert p.locator('header .brand span').inner_text()=='GitRelic'
   assert p.evaluate("""document.fonts.check('40px "Jersey 15"')""")
-  routes=p.evaluate("async()=>Object.keys((await import('./journal.js?v=7')).sections)")
+  routes=p.evaluate("async()=>Object.keys((await import('./journal.js?v=8')).sections)")
   routes+=['overview','methods','contributors','lines','releases']
-  assert len(routes)==40
+  assert len(routes)==41
   def check():
    assert p.evaluate("document.body.scrollWidth <= innerWidth+1"),p.url
    assert 'GitRelic' in p.title() and 'CodeDNA' not in p.inner_text('body')
@@ -56,7 +56,7 @@ with sync_playwright() as pw:
   p.fill('#lookup','cohort')
   assert p.locator('#terms h3').count()==1
   for route in routes:
-   ready={'contributors':'.ranks','lines':'.sourceRow','releases':'.compareStats'}.get(route,'h1')
+   ready={'archive':'#verifyPackage','contributors':'.ranks','lines':'.sourceRow','releases':'.compareStats'}.get(route,'h1')
    visit(route,ready)
    if route in ('figures','notes') and w<800:
     assert p.evaluate("Array.from(document.querySelectorAll('.figureIndex,.noteIndex')).every(t=>t.scrollWidth<=t.clientWidth+1)")
