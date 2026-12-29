@@ -293,3 +293,12 @@ dialog{padding:14px}
 .audit pre{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:740px){.barlinks button{min-height:28px}.guideRow a,.navbox a{line-height:1.6}.file small{display:none}.intro{overflow-wrap:anywhere}.plot text{font-size:15px}}
 @media print{.article,.opening,.desk,.tool,.navbox,body,main,main>.article,main>.tool,.strip,.lineIntro,td,th,.system,.guideRow:nth-child(odd),.bar,blockquote,.flow,.ledger,.notesGrid,.map,.trail,.file,.guideRow,tbody tr:nth-child(even),.signature,pre{background:white!important;color:black!important}.plot,.plate,.spark,.ledger svg,.brand{filter:invert(1)}.plot,.spark{background:#111}.switch{display:none}.scroll{overflow:visible}table{font-size:11px}td:first-child,td:last-child{white-space:normal}p,td{overflow-wrap:anywhere}}
+
+#ca{text-decoration:none}
+#ca:disabled{opacity:1;color:var(--ink)}
+#ca:enabled:hover{background:#222;border-color:#aaa}
+@media(max-width:385px){
+ header:has(#ca:enabled) #menu .ico{display:none}
+ header:has(#ca:enabled) .brand{font-size:27px;gap:4px}
+ header:has(#ca:enabled) .ca{padding:4px 3px}
+}

@@ -1,4 +1,4 @@
-import {Journal,sections} from './journal.js?v=5'
+import {Journal,sections} from './journal.js?v=6'
 import {read,trim,esc as e,num as n,pct,day,cohorts,authors,who,origins} from './data.js'
 const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q))
 const paths={
@@ -36,7 +36,7 @@ function save(name,rows){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(row=>row.map(csvcell).join(',')).join('\r\n')],{type:'text/csv'}));a.download='GitRelic-'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 function tell(msg){clearTimeout(clock);$('#toast').textContent=msg;$('#toast').classList.add('show');clock=setTimeout(()=>$('#toast').classList.remove('show'),2400)}
-async function copy(text){try{await navigator.clipboard.writeText(text);tell('Link copied')}catch{prompt('Copy link',text)}}
+async function copy(text){try{await navigator.clipboard.writeText(text);tell(text.startsWith('http')?'Link copied':'Contract address copied')}catch{prompt('Copy link',text)}}
 const shareBtn=()=>`<button data-share class="btn">${icon('link')} Share view</button>`
 const exportBtn=()=>`<button id="download" class="btn">${icon('export')} Export CSV</button>`
 function head(t,desc,actions=''){return `<div class="pagehead"><div><div class="over">${moduleName(tag)} &nbsp; / &nbsp; ${r.sha.slice(0,8)}</div><h1>${t}</h1><p>${desc}</p></div><div class="actions">${actions}</div></div>`}

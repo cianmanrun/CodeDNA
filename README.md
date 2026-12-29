@@ -15,11 +15,30 @@ The reading interface follows the layout of [Orb Economy](https://orbeconomy.com
 - The index of figures, glossary, note index and methods page serve as the reference desk.
 - The survival lab compares patch cohorts by original filename. Line explorer, contributor profiles and the release browser operate on the complete local datasets.
 
-The active journal is assembled by app/journal.js with app/writing.js, app/art.js and app/journal.css. The main router and data tools are in app/app.js. Edit the public handle and mint in app/token.js only once verified. Empty values render an unlinked X icon and CA TBA. These fields are static and are published with Pages.
+The active journal is assembled by app/journal.js with app/writing.js, app/art.js and app/journal.css. The main router and data tools are in app/app.js. The X handle is configured in app/token.js.
+
+## Live contract address
+
+The address register is address.json on the independent ca-live branch of cianmanrun/CodeDNA. GitHub Pages publishes main only. Use an authenticated GitHub CLI account with Contents write access. No write credentials are sent to visitors. Confirm the official mint independently before publishing. The client and publisher check that the base58 representation decodes to 32 bytes, which does not establish mint ownership or mainnet status.
+
+Run these commands from the checkout. Replace the placeholder with a verified public mint.
+
+```sh
+python publish_ca.py --status
+python publish_ca.py --set <MINT_ADDRESS>
+python publish_ca.py --clear
+python publish_ca.py --probe
+```
+
+The writer checks the existing GitHub blob ID on each change. A stale ID stops the update. Run --status to inspect the latest value before retrying. A local cache of the public revision and blob ID lives in ~/.cache/gitrelic. The probe writes a new revision while preserving the address. Clearing records an empty string and shows TBA. Use this script for every change so revisions increase.
+
+Active tabs subscribe to ntfy.sh for a refresh signal. The relay sees connection metadata such as IP addresses. The message contains no CA. The only address source is the public GitHub Contents endpoint. Clients reject invalid addresses and older revisions. The app also checks every 90 seconds, on reconnect and on return to the tab. Network restrictions, relay failures and GitHub rate limits can delay updates. If the first read fails the default is TBA. Subsequent failures keep the last accepted revision while the client retries.
+
+Run python test_ca.py http://127.0.0.1:8080/app/ with Playwright and Chrome for an isolated integration test. It intercepts CA reads and never publishes a test mint.
 
 ## Run and publish
 
-Run `python -m http.server 8080 --bind 127.0.0.1` from this directory and visit http://127.0.0.1:8080/app/ in a current browser. Use HTTP for module imports and fetch. No build or external APIs are required. GitHub Pages can serve the root of main with .nojekyll. Use a host that serves .js as JavaScript and .gz as binary. The app also handles automatically decompressed responses.
+Run `python -m http.server 8080 --bind 127.0.0.1` from this directory and visit http://127.0.0.1:8080/app/ in a current browser. Use HTTP for module imports and fetch. The research pages run without a build or external APIs. Live CA updates require an internet connection. GitHub Pages can serve the root of main with .nojekyll. Use a host that serves .js as JavaScript and .gz as binary. The app also handles automatically decompressed responses.
 
 ## Research scope
 

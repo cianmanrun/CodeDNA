@@ -1,7 +1,7 @@
 import {plate,bus,glyph,brand} from './art.js?v=4'
 import {records,exercises,chapters,glossary} from './writing.js?v=3'
 import {esc as e,num as n,pct,cohorts} from './data.js'
-import {token} from './token.js?v=5'
+import {token,bindAddress} from './token.js?v=6'
 const $=s=>document.querySelector(s)
 const pad=i=>String(i+1).padStart(2,'0')
 const guide=i=>'guide/'+records[i][0],note=i=>'notes/'+records[i][0]
@@ -26,9 +26,8 @@ function series(i,metrics,releases){
 }
 const Xmark='<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M18.9 2H22l-7.2 8.3L23.3 22h-6.7l-5.2-6.8L5.5 22H2.3l7.6-8.7L1.6 2h6.8l4.7 6.2L18.9 2ZM17.7 20h1.8L7.4 3.9H5.5z"/></svg>'
 function tokenbox(){
- const ca=token.ca&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(token.ca)?token.ca:''
  return `<span class="identity">${token.x?`<a aria-label="GitRelic on X" href="https://x.com/${encodeURIComponent(token.x)}" target="_blank" rel="noopener">${Xmark}</a>`:`<span aria-label="GitRelic X account pending" title="X account not announced">${Xmark}</span>`}
- ${ca?`<button id="ca" class="ca" title="${ca}" aria-label="Copy contract address">CA &nbsp;${ca.slice(0,4)}…${ca.slice(-4)}</button>`:'<span class="ca" title="Contract address not announced">CA &nbsp; TBA</span>'}</span>`
+ <button type="button" id="ca" class="ca" aria-live="polite" disabled>CA  TBA</button></span>`
 }
 export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,sel,toly,project,copy,save,fmt,day,who}){
  const k=metrics.findIndex(s=>s.tag===tag),a=metrics[k],p=a.firstPatch
@@ -73,7 +72,7 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
  $('#drawer').onclick=ev=>{if(ev.target.closest('a')){$('#drawer').hidden=true;$('#menu').setAttribute('aria-expanded','false')}}
  $('#back').onclick=()=>window.scrollTo(0,0)
  document.querySelectorAll('.print').forEach(el=>el.onclick=()=>window.print())
- if($('#ca'))$('#ca').onclick=()=>copy(token.ca)
+ bindAddress(copy)
  for(const id of ['version','quickVersion','smallVersion']){
   const el=$('#'+id)
   if(el)el.onchange=()=>{location.hash=href(tab,{},el.value)}
