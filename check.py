@@ -1,4 +1,4 @@
-﻿"""Validate snapshot coverage and each physical line against the recorded attribution runs."""
+"""Validate snapshot coverage and each physical line against the recorded attribution runs."""
 from pathlib import Path
 import gzip,json,collections
 base=Path(__file__).resolve().parent/'app/data'
@@ -25,6 +25,9 @@ for s in tags:
  assert names['Anatoly Yakovenko']==s['toly']
  summary=json.loads((d/'summary.json').read_bytes())
  assert sum(summary['months'].values())==s['nonblank']
+ patch=summary['firstPatch']
+ assert sum(run[1] for group in db['blocks'] for run in group if db['commits'][run[2]][0]==patch['sha'])==patch['left']<=patch['total']
+ if s['tag']=='v4.3.0': assert patch['left']==51 and patch['total']==430
  print(s['tag'],s['nonblank'],s['toly'])
 print('Validated',len(tags),'snapshots and',len(releases),'stable tags')
 

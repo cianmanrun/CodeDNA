@@ -1,4 +1,4 @@
-﻿"""Read-only Playwright smoke test. Run with a local server, or pass a Pages /app/ URL."""
+"""Read-only Playwright smoke test. Run with a local server, or pass a Pages /app/ URL."""
 import sys
 from playwright.sync_api import sync_playwright
 base=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:43980/app/'
@@ -26,6 +26,9 @@ with sync_playwright() as pw:
   p.wait_for_selector('.answer strong:text("2,709")');fit()
   p.locator('#version').select_option('v4.3.0')
   p.wait_for_selector('.answer strong:text("2,830")')
+  p.locator('.patchLinks a').first.click()
+  p.wait_for_selector('.result b:text-is("51")')
+  nav('Overview')
   p.locator('.primary').click()
   p.locator('.sourceRow').first.wait_for()
   print(w,p.title(),p.inner_text('.result'),flush=True)

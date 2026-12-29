@@ -1,4 +1,4 @@
-﻿@font-face{font-family:Geist;src:url(assets/geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Geist;src:url(assets/geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:Mono;src:url(assets/geistmono.woff2) format('woff2');font-weight:100 900;font-display:swap}
 :root{color-scheme:dark;--bg:#090b0d;--panel:#101215;--fg:#f3f5f5;--dim:#989da6;--quiet:#80878f;--line:#282c30;--sub:#1f2328;--green:#b0f97b;--purple:#b399ff;--mono:Mono,monospace}
 *{box-sizing:border-box}
@@ -115,7 +115,8 @@ main{min-height:77vh}
 .fileRow:first-of-type{margin-top:18px}.fileRow b{margin-left:auto}
 .fileRow svg{color:var(--dim)}.fileRow code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prose p{font-size:15px;line-height:1.7;margin:16px 0}
-.prose .more{margin-top:24px}
+.prose strong{color:var(--text)}
+.patchLinks{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:20px}
 .scroll{max-width:100%;overflow:auto;margin-top:18px}
 table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:13px}
 th,td{padding:14px 16px 14px 0;border-bottom:1px solid var(--sub)}

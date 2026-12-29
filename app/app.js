@@ -110,7 +110,10 @@ function home(s){
  <div class="era">${index.toReversed().map(a=>`<a href="${href('overview',{},a.tag)}" title="${moduleName(a.tag)} · ${n(a.toly)} lines" class="${a.tag===tag?'chosen':''}"><b>${n(a.toly)}</b><span style="height:${a.toly/Math.max(...index.map(x=>x.toly))*99+1}px"></span><small>${a.tag}</small></a>`).join('')}</div></section>
  ${oldTable(s)}
  <div class="split lower"><section class="panel"><div class="section"><h2>Where toly’s code lives</h2>${info.toly?more('All lines',href('lines',{author:who})):''}</div><p>${n(info.toly)} lines across ${s.tolyFiles} files and ${s.tolyCommits} last-touch commits.</p>${s.files.map(([f,c])=>`<a class="fileRow" href="${href('lines',{author:who,file:f})}">${icon('file')}<code>${e(f)}</code><b>${n(c)}</b>${icon('right',14)}</a>`).join('')}</section>
- <section class="panel prose"><h2>What survives a release?</h2><p>Each line points to the last commit Git can trace for it. A one-character edit can move the credit to another author. Even an unchanged closing brace can outlive an entire function.</p><p>Compare snapshots to see which line origins stayed, which disappeared and which were added.</p>${more('Compare releases',href('releases'))}</section></div>`
+ <section class="panel prose"><h2>Toly’s first commit</h2>
+ <p>On March 7, 2018, Yakovenko added ${s.firstPatch.total} nonblank Rust lines in ${js(root(r)+'/commit/'+s.firstPatch.sha,'Fast UdpSocket reader '+icon('ext',13),'hash')}.</p>
+ <p>${s.firstPatch.left?`Git still traces <strong>${s.firstPatch.left} of those lines (${pct(s.firstPatch.left,s.firstPatch.total)})</strong> to that patch in ${moduleName(tag)}. Even a one-character edit can change a line’s attribution.`:'This snapshot predates the patch. Select a later release to trace the original lines.'}</p>
+ <div class="patchLinks">${s.firstPatch.left?more('Inspect '+s.firstPatch.left+' lines',href('lines',{search:s.firstPatch.sha})):''}${more('Compare releases',href('releases'))}</div></section></div>`
  stop=helix($('.art'));chart(s)
 }
 
@@ -127,7 +130,7 @@ async function render(){
  r=releases.find(s=>s.v===tag);trim(tag);shell();window.scrollTo(0,0)
  try{
  if(tab==='overview'){
-  const s=await read(tag+'/summary.json')
+  const s=await read(tag+'/summary.json?patch=1')
   if(turn===session)home(s)
  }else if(tab==='methods')methods()
  else if(tab==='releases')release()

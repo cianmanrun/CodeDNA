@@ -1,4 +1,4 @@
-﻿# CodeDNA
+# CodeDNA
 
 [Open the research workspace](https://cianmanrun.github.io/CodeDNA/app/) · [Original question](https://x.com/toly/status/2102114612498116962) · [Methods](https://cianmanrun.github.io/CodeDNA/app/#/methods)
 
@@ -16,6 +16,8 @@ Run `python -m http.server 8080 --bind 127.0.0.1` from this directory and visit 
 
 Overview and Explorer count nonblank Rust lines, including braces, comments and tests. The 2,830 lines for Anatoly Yakovenko are a last-touch count at Agave v4.3.0. Do not interpret 0.47% as his original code's survival rate. Git's default blame follows full-file renames. Whitespace changes can affect attribution. Author names use Git's mailmap-aware field grouped case-insensitively. This does not resolve every alias or distinguish different people sharing a name. Bot authors are included.
 
+A separate first-commit measure traces the earliest author timestamp matching Yakovenko in the history of v4.3.0. The original patch 01359717 added 430 nonblank Rust lines. The snapshot generator checks each surviving original path and line number against that patch. This measure captures unchanged attribution and cannot prove whether an algorithm still exists after rewrites.
+
 Compare matches the multiset of originating commit, original path and original line number. It pairs duplicates one to one. A change of attribution may represent a move, formatting, rewriting or actual deletion. Release diffs include physical blank lines. Mini charts show the 12 tagged observations, equally spaced by snapshot. Author icons are deterministic name patterns. The moving double helix is illustrative.
 
 ## Reproduce the data
@@ -30,7 +32,7 @@ git -C ../validator.git commit-graph write --reachable --changed-paths
 python releases.py ../validator.git
 python blame.py ../validator.git ../cache v4.3.0 v4.5.2 v4.4.0 v4.2.0 v3.0.0 v2.0.0 v1.18.26 legacy/v1.14.0 legacy/v1.8.0 legacy/v1.0.0 legacy/v0.20.0 legacy/v0.1.1
 python indexer.py ../validator.git ../cache
-python summary.py
+python summary.py ../validator.git
 python check.py
 ```
 
