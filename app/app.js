@@ -1,4 +1,4 @@
-import {Journal,sections} from './journal.js'
+import {Journal,sections} from './journal.js?v=3'
 import {read,trim,esc as e,num as n,pct,day,cohorts,authors,who,origins} from './data.js'
 const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q))
 const paths={
@@ -33,7 +33,7 @@ const input=(id,hint,val='')=>`<label class="search">${icon('search')}<input id=
 const more=(label,link)=>`<a class="more" href="${link}">${label} ${icon('arrow',15)}</a>`
 const csvcell=x=>'"'+String(x).replace(/^[=+\-@\t\r]/,"'$&").replaceAll('"','""')+'"'
 function save(name,rows){
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(row=>row.map(csvcell).join(',')).join('\r\n')],{type:'text/csv'}));a.download='CodeDNA-'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(row=>row.map(csvcell).join(',')).join('\r\n')],{type:'text/csv'}));a.download='GitRelic-'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 function tell(msg){clearTimeout(clock);$('#toast').textContent=msg;$('#toast').classList.add('show');clock=setTimeout(()=>$('#toast').classList.remove('show'),2400)}
 async function copy(text){try{await navigator.clipboard.writeText(text);tell('Link copied')}catch{prompt('Copy link',text)}}
@@ -198,7 +198,7 @@ function lines(db,text){
    }
    if(turn!==session)return
    const link=document.createElement('a')
-   link.href=URL.createObjectURL(new Blob(chunks,{type:'text/csv'}));link.download='CodeDNA-'+version+'-lines.csv';link.click()
+   link.href=URL.createObjectURL(new Blob(chunks,{type:'text/csv'}));link.download='GitRelic-'+version+'-lines.csv';link.click()
    setTimeout(()=>URL.revokeObjectURL(link.href),2000)
   }finally{exporting=false;button.innerHTML=label;button.disabled=!found.length}
  }
@@ -291,9 +291,9 @@ function release(){
 }
 function methods(){
  const self=root(r)
- $main.innerHTML=head('Methods','How CodeDNA turns a Git history into a line-by-line record.',js(project,'Source code '+icon('ext'),'btn'))+
+ $main.innerHTML=head('Methods','How GitRelic turns a Git history into a line-by-line record.',js(project,'Source code '+icon('ext'),'btn'))+
  `<div class="manual"><aside><div class="over">ON THIS PAGE</div>${['The question','Scope','Attribution','Line survival','Release diffs','Verify & download'].map((x,i)=>`<button data-section="${i}">${x}</button>`).join('')}</aside><article>
- <section><h2>The question</h2><p>On September 21, 2026, Anatoly Yakovenko asked ${js(toly,'how much of his code was left in 4.3 ↗')}. CodeDNA uses the stable Agave v4.3.0 tag as the reference point. Pick another snapshot to ask the same question at a different point in time.</p>
+ <section><h2>The question</h2><p>On September 21, 2026, Anatoly Yakovenko asked ${js(toly,'how much of his code was left in 4.3 ↗')}. GitRelic uses the stable Agave v4.3.0 tag as the reference point. Pick another snapshot to ask the same question at a different point in time.</p>
  <p>The selected tag is ${js(self+'/tree/'+r.sha,moduleName(tag)+' ↗')}. It contains ${n(info.total)} physical Rust lines. ${n(info.nonblank)} are nonblank and ${n(info.toly)} are attributed to Yakovenko.</p></section>
  <section><h2>Scope</h2><p>We follow the validator codebase from ${js(gh+'solana-labs/solana','Solana Labs ↗')} to ${js(gh+'anza-xyz/agave','Anza’s Agave ↗')}. This is one lineage. Separate clients, programs and repositories outside these trees are excluded.</p><p>Every tracked file ending in .rs counts, including tests, examples, vendored files and generated code checked into Git. Blank lines are excluded from the line explorer. Comments and punctuation are included. “Hide symbol-only lines” keeps lines containing letters, numbers or underscores.</p></section>
  <section><h2>Attribution</h2><p>Default Git blame assigns a line to a commit, usually its most recent edit. It follows whole-file renames. We do not ignore whitespace or enable extra copy detection. The timestamps use the commit author’s clock in UTC. They are not a guarantee of when code was first written.</p>

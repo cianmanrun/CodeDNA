@@ -1,4 +1,4 @@
-﻿// Original one-pixel diagrams. Each plate has the same 112 × 76 grid.
+// Original one-pixel diagrams. Each plate has the same 112 × 76 grid.
 const ink='#e5e5e5',gray='#999',mid='#666',dark='#303030',black='#111'
 function path(d,fill='none',stroke=ink){return `<path d="${d}" stroke="${stroke}" fill="${fill}"/>`}
 function box(x,y,w,h,f=dark,s=gray){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${s}"/>`}
@@ -44,5 +44,23 @@ export function plate(id){
 export const bus=`<svg width="90" height="36" aria-hidden="true" viewBox="0 0 90 36" shape-rendering="crispEdges">${path('M9 18L43 7H74M9 18L43 29H74M9 18H74','none',gray)}${[[2,12],[35,1],[35,22],[69,12]].map(([x,y])=>box(x,y,17,12,dark,ink)+seq(3,i=>path(`M${x+3} ${y+3+3*i}h11`,'none',gray))).join('')}</svg>`
 const icons=['M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10','M1 3h6l1 1 1-1h6v10H9l-1 1-1-1H1ZM8 4v10M3 6h3m4 0h3M3 9h3m4 0h3','M1 2v12h14M3 11h4V7h4V3h4','M4 5V1h8v4M4 12H1V5h14v7h-3M4 9h8v6H4ZM6 11h4m-4 2h4','M1 4h5l2 2h7v7H1ZM1 7h14','M1 1h14v14H1ZM1 5h14M1 10h14M6 1v14M10 1v14','M1 5l4-4h4l3 4v4l-3 3H5L1 9ZM10 10l5 5M4 7l2 2 4-5','M2 2h12v12H2ZM4 8h8M8 4v8','M1 9h3l2-6 3 11 2-8 2 3h3','M2 3h12v10H2ZM4 6h8M4 9h5','M2 1h12v14H2ZM2 5h12M5 8h1m2 0h1m2 0h1M5 11h1m2 0h1m2 0h1','M1 12h2v2H1ZM6 8h2v6H6ZM11 2h2v12h-2Z','M8 1l7 13H1ZM8 5v5m0 1v1','M3 1h8l2 2v12H3ZM6 1v4h5V1M5 15V9h6v6','M2 8h12M6 5H3L1 7v2l2 2h3M10 5h3l2 2v2l-2 2h-3','M3 9l7-7h3l2 2v3l-8 8H4l-3-3V9l8-8']
 export const glyph=i=>`<svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges" fill="none" stroke="currentColor"><path d="${icons[i%icons.length]}"/></svg>`
-const letters={C:'01111 10000 10000 10000 10000 10000 01111',o:'00000 00000 01110 10001 10001 10001 01110',d:'00001 00001 01111 10001 10001 10001 01111',e:'00000 00000 01110 10001 11111 10000 01111',D:'11110 10001 10001 10001 10001 10001 11110',N:'10001 11001 11001 10101 10011 10011 10001',A:'01110 10001 10001 11111 10001 10001 10001'}
-export const brand=`<svg width="145" height="26" viewBox="0 0 145 26" shape-rendering="crispEdges" aria-label="CodeDNA" role="img">${[...'CodeDNA'].map((l,i)=>letters[l].split(' ').map((row,j)=>[...row].map((v,k)=>v==='1'?box(i*21+k*3.5,2+j*3.2,3.5,3.2,((j+2*k+i)%11?'#eee':'#999'),'none'):'').join('')).join('')).join('')}</svg>`
+const letters={
+ G:'01111 10000 10000 10111 10001 10001 01111',
+ i:'1 0 1 1 1 1 1',
+ t:'0100 0100 1111 0100 0100 0100 0011',
+ R:'11110 10001 10001 11110 10100 10010 10001',
+ e:'00000 00000 01110 10001 11111 10000 01111',
+ l:'110 010 010 010 010 010 001',
+ c:'00000 00000 01111 10000 10000 10000 01111'
+}
+function wordmark(){
+ let offset=0
+ const pixels=[...'GitRelic'].map(ch=>{
+  const rows=letters[ch].split(' ')
+  const graphic=rows.map((row,y)=>[...row].map((v,x)=>v==='1'?box(x+offset,y,1,1,'#eee','none'):'').join('')).join('')
+  offset+=rows[0].length+1
+  return graphic
+ }).join('')
+ return `<svg width="144" height="28" viewBox="0 0 ${offset-1} 7" shape-rendering="crispEdges" aria-label="GitRelic" role="img">${pixels}</svg>`
+}
+export const brand=`<img alt="" width="40" height="40" src="assets/GitRelic.png">${wordmark()}`

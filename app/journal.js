@@ -1,5 +1,5 @@
-import {plate,bus,glyph,brand} from './art.js'
-import {records,exercises,chapters,glossary} from './writing.js'
+import {plate,bus,glyph,brand} from './art.js?v=3'
+import {records,exercises,chapters,glossary} from './writing.js?v=3'
 import {esc as e,num as n,pct,cohorts} from './data.js'
 import {token} from './token.js'
 const $=s=>document.querySelector(s)
@@ -27,7 +27,7 @@ function series(i,metrics,releases){
 const Xmark='<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M18.9 2H22l-7.2 8.3L23.3 22h-6.7l-5.2-6.8L5.5 22H2.3l7.6-8.7L1.6 2h6.8l4.7 6.2L18.9 2ZM17.7 20h1.8L7.4 3.9H5.5z"/></svg>'
 function tokenbox(){
  const ca=token.ca&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(token.ca)?token.ca:''
- return `<span class="identity">${token.x?`<a aria-label="CodeDNA on X" href="https://x.com/${encodeURIComponent(token.x)}" target="_blank" rel="noopener">${Xmark}</a>`:`<span aria-label="CodeDNA X account pending" title="X account not announced">${Xmark}</span>`}
+ return `<span class="identity">${token.x?`<a aria-label="GitRelic on X" href="https://x.com/${encodeURIComponent(token.x)}" target="_blank" rel="noopener">${Xmark}</a>`:`<span aria-label="GitRelic X account pending" title="X account not announced">${Xmark}</span>`}
  ${ca?`<button id="ca" class="ca" title="${ca}" aria-label="Copy contract address">CA &nbsp;${ca.slice(0,4)}…${ca.slice(-4)}</button>`:'<span class="ca" title="Contract address not announced">CA &nbsp; TBA</span>'}</span>`
 }
 export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,sel,toly,project,copy,save,fmt,day,who}){
@@ -58,15 +58,15 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
  }
  function pipeline(){
   let surviving=k?`${p.left} lines`:'Predates patch'
-  return `<section class="system">${strip('How CodeDNA works',`<span class="long">One patch through </span>${version.replace('id="version"','id="quickVersion"')}`)}
+  return `<section class="system">${strip('How GitRelic works',`<span class="long">One patch through </span>${version.replace('id="version"','id="quickVersion"')}`)}
   <div class="inset">${flow([['repo','Git history',n(a.commits)+' commits',href('releases')],['patch','First patch','430 lines',href(guide(1))],['terminal','Git blame',n(a.nonblank)+' lines',href('lines')],['branch','Toly’s authorship',n(a.toly)+' lines',href('contributors',{author:who})],['search','Patch survivors',surviving,k?href('lines',{search:p.sha}):href(note(1))]],['Select','Trace','Filter','Match'])}
   <div class="ledger"><div>${bus}<b>Solana source history</b><span>Trace Anatoly Yakovenko’s first Rust patch from March 2018 to the selected release.</span></div>
   <div>First patch survival <strong>${k?`${p.left} ÷ 430 = ${pct(p.left,430)}`:'Before Mar 7, 2018'}</strong></div></div></div></section>`
  }
  const shortcuts=`${link('contents',glyph(0)+'Contents') }${link('glossary',glyph(1)+'Glossary')}${link('figures',glyph(2)+'Figures')}<button class="print">${glyph(3)}Print</button>`
- $('#main').innerHTML=`<header><a class="brand" aria-label="CodeDNA home" href="${href('overview')}">${brand}</a>${top?'':'<span class="subtitle">An archaeology of Solana’s code.</span>'}<div class="util">${shortcuts}</div>${tokenbox()}<button id="menu" aria-expanded="false">${glyph(0)}Contents</button></header>
+ $('#main').innerHTML=`<header><a class="brand" aria-label="GitRelic home" href="${href('overview')}">${brand}</a>${top?'':'<span class="subtitle">An archaeology of Solana’s code.</span>'}<div class="util">${shortcuts}</div>${tokenbox()}<button id="menu" aria-expanded="false">${glyph(0)}Contents</button></header>
  <div id="drawer" hidden><div class="util">${shortcuts}</div>${nav.replace('id="version"','id="smallVersion"')}</div>
- ${top?pipeline():`<div class="trail">${glyph(4)} ${link('overview','CodeDNA')} <i>»</i> ${ni>=0?link('notes')+' <i>»</i> ':gi>=0?category+' <i>»</i> ':''}${pages[tab]}<small>${crumb}</small></div>`}
+ ${top?pipeline():`<div class="trail">${glyph(4)} ${link('overview','GitRelic')} <i>»</i> ${ni>=0?link('notes')+' <i>»</i> ':gi>=0?category+' <i>»</i> ':''}${pages[tab]}<small>${crumb}</small></div>`}
  <div class="cols"><nav aria-label="Contents">${nav}</nav><main>${top?'':strip(category,(ci>=0?pad(ci)+' / ':ni>=0?pad(ni)+' / ':'')+pages[tab])}<div id="paper" class="${top?'home':isTool?'tool':'article'}"></div></main></div>
  <footer>${glyph(0)} ${link('notes','All research notes')} · ${link('figures','Figures')} · ${link('glossary','Notation')} · ${link('methods','Sources')} · ${js(project,'GitHub')} · ${js(toly,'Original question')} <button id="back">Back to top</button><div class="signature">${link('overview',brand)}</div></footer>`
  $('#menu').onclick=()=>{let d=$('#drawer');d.hidden=!d.hidden;$('#menu').setAttribute('aria-expanded',String(!d.hidden))}
@@ -173,7 +173,7 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
   return `<section class="desk">${strip('Explore the archive','12 guide pages')}${groups.map((g,j)=>`<div class="guideRow"><b>${glyph([6,7,11][j])} ${g}</b><div>${['Follow an author from a release back to a patch, a source path and a single row.','Compare contributors, dates and commits in the surviving Rust tree.','Measure the size of each release and track the origins carried forward.'][j]}<div>${records.slice(j*4,j*4+4).map((_,i)=>link(guide(i+4*j))).join(' &nbsp;·&nbsp; ')}</div></div></div>`).join('')}</section>`
  }
  function home(){
-  return `<section class="desk">${strip('CodeDNA','Opening question')}<div class="opening">
+  return `<section class="desk">${strip('GitRelic','Opening question')}<div class="opening">
   <h1>An archaeology of Solana’s code.</h1>
   <p>In 2018, Anatoly Yakovenko added a fast UDP reader to Solana. Eight years later, he asked a question under the Agave 4.3 release.</p>
   <h2>${js(toly,'“How much of my code is still left in 4.3?”')}</h2>
@@ -347,6 +347,6 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
   $('#paper').innerHTML=top?home():ci>=0?chapter(ci):gi>=0?field(gi):ni>=0?study(ni):tab==='lab'?lab():reference()
   bind()
  }
- document.title=(top?'CodeDNA':pages[tab]+' · CodeDNA')+' — Solana code archaeology'
+ document.title=(top?'GitRelic':pages[tab]+' · GitRelic')+' — Solana code archaeology'
  return {show}
 }

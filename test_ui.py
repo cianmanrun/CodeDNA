@@ -12,11 +12,15 @@ with sync_playwright() as pw:
   p.set_default_timeout(25000 if len(sys.argv)>1 else 6000)
   p.goto(base)
   p.wait_for_selector('.system')
+  assert p.title().startswith('GitRelic')
+  assert p.locator('header .brand img').evaluate('(img)=>img.decode().then(()=>img.naturalWidth===1220)')
+  assert p.locator('link[rel=icon]').get_attribute('href')=='assets/GitRelic.png'
   routes=p.evaluate("async()=>Object.keys((await import('./journal.js')).sections)")
   routes+=['overview','methods','contributors','lines','releases']
   assert len(routes)==40
   def check():
    assert p.evaluate("document.body.scrollWidth <= innerWidth+1"),p.url
+   assert 'GitRelic' in p.title() and 'CodeDNA' not in p.inner_text('body')
    content=p.inner_text('#paper')
    assert len(content)>110 and not any(x in content for x in ['undefined','NaN','could not be read','[object Object]']),(p.url,content[:150])
    assert not errors,errors
@@ -30,6 +34,7 @@ with sync_playwright() as pw:
   p.click('[data-open="table"]')
   assert p.locator('.figure tbody tr').count()==12
   with p.expect_download() as d:p.click('[data-csv]')
+  assert d.value.suggested_filename.startswith("GitRelic-")
   assert d.value.path().stat().st_size>100
   p.select_option('#quickVersion','v4.5.2')
   p.wait_for_selector('.stage:has-text("2,709")')

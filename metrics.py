@@ -1,4 +1,4 @@
-"""Build the compact research tables from CodeDNA's published snapshot files."""
+"""Build the compact research tables from GitRelic's published snapshot files."""
 from pathlib import Path
 import collections as c, datetime as dt, gzip,json,re
 base=Path(__file__).resolve().parent/'app/data'

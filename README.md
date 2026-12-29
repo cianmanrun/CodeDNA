@@ -1,4 +1,4 @@
-# CodeDNA
+# GitRelic
 
 [Open the research workspace](https://cianmanrun.github.io/CodeDNA/app/) · [Original question](https://x.com/toly/status/2102114612498116962) · [Methods](https://cianmanrun.github.io/CodeDNA/app/#/methods)
 
@@ -8,7 +8,7 @@ An interactive history of Rust source in the Solana Labs and Agave validator lin
 
 ## Journal edition
 
-The reading interface follows the layout of [Orb Economy](https://orbeconomy.com/). CodeDNA uses its own implementation, pixel diagrams, validator research and source data. The introduction at the domain root remains independent. Hash routes work on plain static hosting and preserve the selected snapshot in shareable links.
+The reading interface follows the layout of [Orb Economy](https://orbeconomy.com/). GitRelic uses its own implementation, pixel diagrams, validator research and source data. The introduction at the domain root remains independent. Hash routes work on plain static hosting and preserve the selected snapshot in shareable links.
 
 - Overview, six chapters and the contents page give different paths through the study.
 - Twelve field guides and twelve paired notes include charts, downloadable datasets and commands for independent inspection.
@@ -33,7 +33,7 @@ Compare matches the multiset of originating commit, original path and original l
 
 ## Reproduce the data
 
-Use Python 3.11+, Git, and an empty working directory outside this repository for the bare clone and cache. The commands below assume the current directory is the CodeDNA checkout. A complete clone is required. No upstream code is compiled or executed.
+Use Python 3.11+, Git, and an empty working directory outside this repository for the bare clone and cache. The commands below assume the current directory is the GitRelic checkout. A complete clone is required. No upstream code is compiled or executed.
 
 ```sh
 git clone --bare --no-tags --single-branch --branch master https://github.com/anza-xyz/agave.git ../validator.git

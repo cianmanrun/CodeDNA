@@ -1,4 +1,4 @@
-﻿:root{color-scheme:dark;--ink:#e0e0e0;--dim:#aeaeae;--rule:#333;--paper:#101010;--row:#151515;--sans:Arial,Helvetica,sans-serif;--mono:Consolas,"DejaVu Sans Mono",monospace;--serif:Georgia,"Times New Roman",serif}
+:root{color-scheme:dark;--ink:#e0e0e0;--dim:#aeaeae;--rule:#333;--paper:#101010;--row:#151515;--sans:Arial,Helvetica,sans-serif;--mono:Consolas,"DejaVu Sans Mono",monospace;--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}
 body{margin:0;font:18px/1.52 var(--serif);color:var(--ink);background:#090909}
 a,button,summary{color:#f4f4f4;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;cursor:pointer}
@@ -12,7 +12,11 @@ select{cursor:pointer}
 .page{max-width:1248px;margin:auto;padding:22px 24px 56px}
 header,.util,.util>*,.identity,.identity>*,.trail,.strip,.bar,.switch,.barlinks,.file,.onward,.section,.actions,.row,.person,.btn,.search,.controls,.pager,.pills,.more,.detailinfo,.fileRow,.yr{display:flex;align-items:center}
 header{border-bottom:1px solid var(--rule);gap:23px;padding-bottom:12px}
-.brand{display:flex;align-items:center;height:36px}
+.brand,.signature a{display:inline-flex;align-items:center;gap:10px;height:36px}
+.brand svg,.signature svg{height:auto}
+.brand img,.signature img{display:block;flex:none}
+.signature a{height:auto;gap:6px}
+.signature img{width:24px;height:24px}
 .subtitle{font:20px var(--serif)}
 .util,.identity{gap:27px;font:15px var(--sans)}
 .util{margin-left:auto}
@@ -209,12 +213,13 @@ dialog::backdrop{background:#000c}
 .source .focusline{color:white;background:#444}
 #toast{display:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);font:15px var(--sans);color:black;background:#ddd;padding:9px 14px;z-index:90}
 #toast.show{display:block}
+@media(max-width:1160px){.subtitle{display:none}}
 @media(max-width:1060px){.subtitle{display:none}.cols{grid-template-columns:200px minmax(0,1fr);gap:14px}.stage b{font-size:15px}.stage span{font-size:13px}.ledger>div:first-child{display:grid;grid-template-columns:auto 1fr}.ledger svg{grid-row:1/3}.util{gap:16px}.manual{display:block}.manual aside{display:none}.guideRow{grid-template-columns:140px 1fr}.bar .switch{gap:12px}.notesGrid{display:block}.notesGrid>div{border-right:0}.compareStats{grid-template-columns:1fr 1fr}.opening .figure{margin-right:0}}
 @media(max-width:895px){.cols{display:block}nav,.subtitle,header .util{display:none}.identity{margin-left:auto;border:0;padding:0}#menu{display:flex;align-items:center;gap:6px;font:15px var(--sans)}#drawer{margin:12px 0}#drawer .util{gap:14px;flex-wrap:wrap;padding:12px}.stage b{font-size:14px}.ledger{grid-template-columns:1fr 200px}.ledger svg{margin:0 10px 0 0;width:65px}.ledger b{font-size:16px}}
 @media(max-width:740px){
 .page{padding:16px 12px 30px}
 header{gap:13px;padding-bottom:12px}
-.brand svg{width:112px}
+.brand{gap:7px}.brand img{width:32px;height:32px}.brand svg{width:104px}
 .identity{gap:12px}
 .ca{font-size:11px;padding:5px 7px}
 .system{margin:12px 0}
@@ -276,12 +281,12 @@ dialog{padding:14px}
 .strip>span{font-size:11px}
 #ages{gap:1px}
 }
-@media(max-width:385px){header{gap:8px}.brand svg{width:98px}.identity{gap:6px}#menu{font-size:13px}.stage b{font-size:14px}.ca{padding:4px}.stage>a,.stage>div{gap:6px}.stage span{font-size:12px}.plate{width:47px}.ledger strong{font-size:12px}.strip:after{width:18px}}
+@media(max-width:385px){header{gap:8px}.brand svg{width:88px}.brand img{width:28px;height:28px}.identity{gap:6px}#menu{font-size:13px}.stage b{font-size:14px}.ca{padding:4px}.stage>a,.stage>div{gap:6px}.stage span{font-size:12px}.plate{width:47px}.ledger strong{font-size:12px}.strip:after{width:18px}}
 @media print{body,.page{background:white;color:black}.page{padding:0}.util,.identity,nav,#menu,.barlinks,.file,footer,#drawer,.actions,.choice{display:none}.cols{display:block}.desk,.article,.tool,.system,.figure{break-inside:auto}.flow,.figure,.map{break-inside:avoid}*{print-color-adjust:exact}main{color:#ddd}a{color:inherit}.system,.strip{color:white}}
 
 .signature{margin-top:20px;text-align:center}
-.signature svg{width:84px;display:block;border:1px solid #555;padding:4px}
-.signature a{display:inline-block}
+.signature svg{width:82px;display:block}
+
 #peerTable{margin:12px 0}
 .lookup{max-width:340px}
 .audit pre{white-space:pre-wrap;overflow-wrap:anywhere}
