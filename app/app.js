@@ -1,4 +1,4 @@
-import {helix} from './dna.js'
+import {Journal,sections} from './journal.js'
 import {read,trim,esc as e,num as n,pct,day,cohorts,authors,who,origins} from './data.js'
 const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q))
 const paths={
@@ -17,11 +17,10 @@ const paths={
  menu:'M3 6h18M3 12h18M3 18h18'
 }
 const icon=(key,size=17)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`
-const github=`<svg width="21" height="21" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.25.8-.57v-2.18c-3.26.7-3.95-1.38-3.95-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.05-.73.08-.72.08-.72 1.17.09 1.79 1.21 1.79 1.21 1.04 1.79 2.73 1.27 3.4.97.1-.76.4-1.27.74-1.56-2.6-.29-5.34-1.3-5.34-5.79 0-1.28.46-2.33 1.21-3.15-.12-.3-.52-1.49.11-3.1 0 0 .99-.31 3.22 1.2a11.23 11.23 0 0 1 5.88 0c2.23-1.51 3.21-1.2 3.21-1.2.64 1.61.24 2.8.12 3.1.75.82 1.2 1.87 1.2 3.15 0 4.51-2.75 5.49-5.36 5.78.42.36.8 1.08.8 2.18v3.2c0 .32.21.68.81.57A11.7 11.7 0 0 0 12 .6Z"/></svg>`
-const pages={overview:'Overview',lines:'Line explorer',contributors:'Contributors',releases:'Releases',methods:'Methods'}
-const $main=$('#main'),dlg=$('#dialog'),gh='https://github.com/',project=gh+'cianmanrun/CodeDNA',toly='https://x.com/toly/status/2102114612498116962'
+const pages={...sections,overview:'Overview',lines:'Line explorer',contributors:'Contributors',releases:'Releases',methods:'Methods'}
+let $main=$('#main'),dlg=$('#dialog'),gh='https://github.com/',project=gh+'cianmanrun/CodeDNA',toly='https://x.com/toly/status/2102114612498116962'
 const root=r=>gh+(r.legacy?'solana-labs/solana':'anza-xyz/agave')
-let index,releases,r,info,tag,tab,q,stop,session=0,clock
+let index,releases,r,info,tag,tab,q,session=0,clock,metrics,desk
 const js=(url,label,cls='')=>`<a class="${cls}" href="${e(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
 function url(page,params={},v=tag){return '#/'+page+'?'+new URLSearchParams({v,...params})}
 const href=(page,params={},v=tag)=>e(url(page,params,v))
@@ -41,17 +40,6 @@ async function copy(text){try{await navigator.clipboard.writeText(text);tell('Li
 const shareBtn=()=>`<button data-share class="btn">${icon('link')} Share view</button>`
 const exportBtn=()=>`<button id="download" class="btn">${icon('export')} Export CSV</button>`
 function head(t,desc,actions=''){return `<div class="pagehead"><div><div class="over">${moduleName(tag)} &nbsp; / &nbsp; ${r.sha.slice(0,8)}</div><h1>${t}</h1><p>${desc}</p></div><div class="actions">${actions}</div></div>`}
-function shell(){
- $('nav').innerHTML=Object.entries(pages).map(([k,v])=>`<a ${tab===k?'aria-current="page"':''} href="${href(k)}">${v}</a>`).join('')
- $('.logo').href=url('overview')
- $('footer a').href=url('methods')
- $('#tools').innerHTML=`<label class="version"><i class="sol"><b></b><b></b><b></b></i>${moduleName(tag)} ${icon('down',14)}${sel('version',index.map(x=>[x.tag,moduleName(x.tag)]),tag,'Source version')}</label><span class="vr"></span>${js(project,github+'<span>GitHub</span>','git')}<button type="button" id="menu" aria-label="Navigation" aria-expanded="false">${icon('menu',22)}</button>`
- $('nav').classList.remove('open')
- $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))
- $('#version').onchange=ev=>{location.hash=url(tab,{},ev.target.value)}
- document.title=pages[tab]+' · CodeDNA'
-}
-const mono=t=>`<span class="mono">${e(t)}</span>`
 const nameplate=s=>`<span class="person">${s===who?'<img class="avatar" src="assets/toly.jpg" alt="">':ident(s)}<span>${e(s)}</span></span>`
 function ident(s){
  let h=123
@@ -61,78 +49,21 @@ function ident(s){
  for(let i=0;i<15;i++)if((h>>i)&1)for(let x of new Set([i%3,4-i%3]))b+=`<rect x="${x+1}" y="${1+Math.floor(i/3)}" width="1" height="1"/>`
  return `<svg class="avatar" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="${c}"><rect width="7" height="7" opacity=".15"/>${b}</svg>`
 }
-function spark(key){
- let all=index.toReversed(),values=all.map(s=>s[key]),max=Math.max(...values),x=i=>3+i*8,y=i=>32-28*values[i]/max,ix=all.findIndex(s=>s.tag===tag)
- let points=values.map((_,i)=>x(i)+','+y(i)).join(' ')
- return `<svg class="spark" viewBox="0 0 96 37" role="img"><title>${all.map(x=>x.tag+' · '+n(x[key])).join(' / ')}</title><defs><linearGradient id="g${key}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".21"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><polygon points="3,36 ${points} 91,36" fill="url(#g${key})"/><polyline points="${points}" fill="none" stroke-width="1.35" stroke="currentColor"/><circle cx="${x(ix)}" cy="${y(ix)}" r="2.6" fill="currentColor"/></svg>`
-}
-function stats(){
- return `<div class="stats">${[['code','Nonblank Rust lines','nonblank','lines'],['file','Rust files','files','lines'],['people','Contributors','authors','contributors'],['commit','Commits in history','commits','releases']].map(([k,l,id,t])=>`<a href="${href(t)}"><span>${icon(k,16)}${l}</span><div><b>${n(info[id])}</b>${spark(id)}</div></a>`).join('')}</div>`
-}
-function chart(s){
- let rows=cohorts(s)
- function paint(mode){
-  let a=mode==='year'?Object.entries(rows.reduce((y,[d,v])=>{const k=d.slice(0,4);y[k]=(y[k]||0)+v;return y},{})):rows
-  let big=Math.max(...a.map(pair=>pair[1])),unit=10**Math.floor(Math.log10(big)),top=Math.ceil(big/unit*2)*unit*.5
-  const compact=v=>v>=1000?+(v/1000).toFixed(1)+'k':+v.toFixed(0)
-  $('#bars').innerHTML=`<div class="plot">${[0,1,2,3,4].map(i=>`<div class="axis" style="bottom:${i*25}%"><span>${compact(top*i/4)}</span></div>`).join('')}<div class="columns ${mode}">${a.map(([d,v],i)=>{
-    let label=d.length===4?d:datestr(d)
-    return `<a href="${href('lines',{date:d})}" data-msg="${label} · ${n(v)} lines" aria-label="${label} · ${n(v)} lines" style="--h:${v/top*100}%;--c:${i/Math.max(1,a.length-1)*100}%"><b></b>${mode==='year'||i===0||d.endsWith('-01')&&i>5?`<small>${d.slice(0,4)}</small>`:''}</a>`
-   }).join('')}</div><div class="bubble"></div></div>`
-  $$('.columns a').forEach(a=>{
-   a.onfocus=a.onmouseenter=()=>{let b=$('.bubble');b.textContent=a.dataset.msg;b.style.left=Math.max(55,Math.min(a.offsetLeft+a.offsetWidth/2,$('.plot').clientWidth-62))+'px';b.style.display='block'}
-   a.onblur=a.onmouseleave=()=>$('.bubble').style.display='none'
-  })
- }
- $$('#modes button').forEach(b=>b.onclick=()=>{$$('#modes button').forEach(i=>{i.classList.toggle('active',i===b);i.setAttribute('aria-pressed',i===b)});paint(b.dataset.mode)})
- paint('month')
-}
-function oldTable(s){
- return `<div class="old panel"><div class="section"><h2>Oldest surviving lines</h2>${more('Explore all',href('lines'))}</div><p>First surviving line from each of the earliest commits. Includes punctuation and comments.</p><div class="scroll"><table><thead><tr><th>Authored</th><th>Location</th><th>Source text</th><th>Author</th><th>Commit</th></tr></thead><tbody>${s.old.slice(0,5).map(([sha,name,t,file,l,text])=>`<tr><td>${fmt(t)}</td><td><a class="mono" href="${href('lines',{file,line:l})}">${e(file)}<em>:${l}</em></a></td><td><code>${e(text)}</code></td><td>${e(name)}</td><td>${js(root(r)+'/commit/'+sha,sha.slice(0,8)+' '+icon('ext',12),'hash')}</td></tr>`).join('')}</tbody></table></div></div>`
-}
-function home(s){
- let initial=tag==='v4.3.0'
- $main.innerHTML=`<section class="hero"><div class="heroText">
- ${js(toly,`<img src="assets/toly.jpg" alt=""><b>Anatoly Yakovenko</b><span>@toly</span><i>·</i><time>Sep 21, 2026</time>${icon('ext',14)}`,'quote')}
- <h1>${initial?'“How much of my code<br>is still left in <mark>4.3</mark>?”':'How much of toly’s<br>code survives in <mark>'+tag.slice(1)+'</mark>?'}</h1>
- <div class="answer"><strong>${n(info.toly)}</strong><div><b>surviving lines</b><small>${pct(info.toly,info.nonblank)} of nonblank Rust lines</small></div>${info.toly?`<a class="primary" href="${href('lines',{author:who})}">Trace lines ${icon('arrow')}</a>`:''}</div></div>
- <div class="art"><canvas aria-hidden="true"></canvas><div class="stamp"><i></i>${r.sha.slice(0,8)}</div><button type="button" class="play"><i></i></button></div>
- </section>
- ${stats()}
- <div class="split">
- <section class="panel chart"><div class="section"><h2>Code age distribution</h2><div id="modes"><button class="active" data-mode="month" aria-pressed="true">Monthly</button><button data-mode="year" aria-pressed="false">Yearly</button></div></div>
- <p>Last change to each surviving line in ${moduleName(tag)}.</p><div id="bars"></div></section>
- <section class="panel ranking"><div class="section"><h2>Top contributors</h2>${more('View all',href('contributors'))}</div><p>Ranked by surviving lines</p>
- <div class="ranklist">${s.people.slice(0,5).map(([a,c],i)=>`<a href="${href('contributors',{author:a})}"><small>0${i+1}</small>${nameplate(a)}<span class="rail"><i style="width:${100*c/s.people[0][1]}%"></i></span><strong>${n(c)}</strong></a>`).join('')}</div></section>
- </div>
- <section class="panel trajectory"><div class="section"><h2>Toly across releases</h2><span class="over">2018 – 2026</span></div>
- <p>Nonblank Rust lines attributed to Anatoly Yakovenko at each snapshot. Select a version to inspect it.</p>
- <div class="era">${index.toReversed().map(a=>`<a href="${href('overview',{},a.tag)}" title="${moduleName(a.tag)} · ${n(a.toly)} lines" class="${a.tag===tag?'chosen':''}"><b>${n(a.toly)}</b><span style="height:${a.toly/Math.max(...index.map(x=>x.toly))*99+1}px"></span><small>${a.tag}</small></a>`).join('')}</div></section>
- ${oldTable(s)}
- <div class="split lower"><section class="panel"><div class="section"><h2>Where toly’s code lives</h2>${info.toly?more('All lines',href('lines',{author:who})):''}</div><p>${n(info.toly)} lines across ${s.tolyFiles} files and ${s.tolyCommits} last-touch commits.</p>${s.files.map(([f,c])=>`<a class="fileRow" href="${href('lines',{author:who,file:f})}">${icon('file')}<code>${e(f)}</code><b>${n(c)}</b>${icon('right',14)}</a>`).join('')}</section>
- <section class="panel prose"><h2>Toly’s first commit</h2>
- <p>On March 7, 2018, Yakovenko added ${s.firstPatch.total} nonblank Rust lines in ${js(root(r)+'/commit/'+s.firstPatch.sha,'Fast UdpSocket reader '+icon('ext',13),'hash')}.</p>
- <p>${s.firstPatch.left?`Git still traces <strong>${s.firstPatch.left} of those lines (${pct(s.firstPatch.left,s.firstPatch.total)})</strong> to that patch in ${moduleName(tag)}. Even a one-character edit can change a line’s attribution.`:'This snapshot predates the patch. Select a later release to trace the original lines.'}</p>
- <div class="patchLinks">${s.firstPatch.left?more('Inspect '+s.firstPatch.left+' lines',href('lines',{search:s.firstPatch.sha})):''}${more('Compare releases',href('releases'))}</div></section></div>`
- stop=helix($('.art'));chart(s)
-}
-
-
 function pending(text){$main.innerHTML=`<div class="loading">${e(text)}…</div>`}
 function message(x){$main.innerHTML=`<div class="loading">This snapshot could not be read. ${e(x.message)} <button class="btn" id="retry">Try again</button></div>`;$('#retry').onclick=()=>location.reload()}
 async function render(){
  const turn=++session
- stop?.();stop=null;dlg.close()
+ dlg.close()
  let [page,query]=(location.hash.slice(2)||'overview').split('?')
  tab=Object.hasOwn(pages,page)?page:'overview'
  q=new URLSearchParams(query);tag=q.get('v')||'v4.3.0'
  info=index.find(s=>s.tag===tag)||index.find(s=>s.tag==='v4.3.0');tag=info.tag
- r=releases.find(s=>s.v===tag);trim(tag);shell();window.scrollTo(0,0)
+ r=releases.find(s=>s.v===tag);trim(tag)
+ desk=Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,sel,toly,project,copy,save,fmt,day,who})
+ $main=$('#paper');window.scrollTo(0,0)
  try{
- if(tab==='overview'){
-  const s=await read(tag+'/summary.json?patch=1')
-  if(turn===session)home(s)
- }else if(tab==='methods')methods()
+ if(Object.hasOwn(sections,tab)||tab==='overview')desk.show()
+ else if(tab==='methods')methods()
  else if(tab==='releases')release()
  else{
   pending('Reading '+n(info.nonblank)+' lines of Rust')
@@ -147,11 +78,12 @@ async function render(){
 }
 document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-share]'))copy(location.href)
- if(ev.target.closest('nav a')){$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded',false)}
+
  if(ev.target===dlg){const b=dlg.getBoundingClientRect();if(ev.clientX<b.left||ev.clientX>b.right||ev.clientY<b.top||ev.clientY>b.bottom)dlg.close()}
 })
 window.addEventListener('hashchange',render)
-Promise.all([read('index.json'),read('releases.json')]).then(([idx,rel])=>{
+Promise.all([read('index.json'),read('releases.json'),read('metrics.json')]).then(([idx,rel,all])=>{
+ metrics=all;
  releases=rel;index=idx.sort((a,b)=>releases.findIndex(x=>x.v===b.tag)-releases.findIndex(x=>x.v===a.tag));render()
 }).catch(message)
 
@@ -165,7 +97,7 @@ function pagesOn(fn){$$('[data-p]').forEach(b=>b.onclick=()=>{fn(+b.dataset.p);$
 function filters(fn){
  let delay
  $$('.controls select,.controls input').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
-  clearTimeout(delay);delay=setTimeout(()=>fn(1),el.tagName==='SELECT'?0:170)
+  clearTimeout(delay);delay=setTimeout(()=>{if(el.isConnected)fn(1)},el.tagName==='SELECT'?0:170)
  }))
 }
 function remember(params){
@@ -319,16 +251,17 @@ function release(){
  <section class="panel listing"><div class="section"><h2>Release history</h2>${exportBtn()}</div><p>Stable tags in version order. Additions and deletions are physical lines from a direct Rust diff, including blank lines.</p>
  <div class="controls">${input('find','Filter by version or commit',q.get('search'))}${sel('chain',[['','All repositories'],['legacy','Solana Labs'],['agave','Agave']],q.get('repo'),'Repository')}${sel('order',[['recent','Highest version'],['old','Lowest version'],['delLines','Most deletions'],['add','Most additions']],q.get('sort'),'Sort releases')}</div><div id="table"></div></section>`
  let turn=0
+ let activePage=1
  const values=()=>({from:$('#left').value,to:$('#right').value})
  const filtersNow=()=>({search:$('#find').value,repo:$('#chain').value,sort:$('#order').value})
- function dirty(){turn++;$('#comparison').innerHTML='';$('#compare').disabled=false;$('#compare').textContent='Compare';remember({...values(),...filtersNow()})}
+ function dirty(){turn++;$('#comparison').innerHTML='';$('#compare').disabled=false;$('#compare').textContent='Compare';remember({...values(),...filtersNow(),p:activePage})}
  $('#left').onchange=$('#right').onchange=dirty
  $('#swap').onclick=()=>{let a=$('#left'),b=$('#right');[a.value,b.value]=[b.value,a.value];dirty()}
  async function compare(){
   const {from,to}=values(),id=++turn,s=session,box=$('#comparison'),btn=$('#compare')
   if(from===to){box.textContent='Select two different snapshots.';return}
   btn.disabled=true;box.innerHTML='<p>Matching line origins…</p>'
-  remember({...values(),...filtersNow()})
+  remember({...values(),...filtersNow(),p:activePage})
   try{
    let [a,b]=await Promise.all([from,to].map(x=>read(x+'/lines.gz')))
    if(turn!==id||s!==session)return
@@ -346,7 +279,7 @@ function release(){
   const rows=releases.map((r,i)=>({...r,prev:releases[i-1]})).filter(a=>(!v.repo||a.legacy===(v.repo==='legacy'))&&[a.v,a.sha,a.date].some(x=>x.includes(needle)))
   if(v.sort==='recent')rows.reverse()
   else if(v.sort!=='old')rows.sort((a,b)=>b[v.sort]-a[v.sort])
-  let pg=paging(rows.length,page,15)
+  let pg=paging(rows.length,page,15);activePage=pg.page
   remember({...values(),...v,p:pg.page})
   $('#download').disabled=!rows.length
   $('#download').onclick=()=>save('releases',[['From','To','Tag commit date','SHA','Changed files','Added','Deleted'],...rows.map(x=>[x.prev?.v||'',x.v,x.date,x.sha,x.files,x.add,x.delLines])])
@@ -364,7 +297,7 @@ function methods(){
  <p>The selected tag is ${js(self+'/tree/'+r.sha,moduleName(tag)+' ↗')}. It contains ${n(info.total)} physical Rust lines. ${n(info.nonblank)} are nonblank and ${n(info.toly)} are attributed to Yakovenko.</p></section>
  <section><h2>Scope</h2><p>We follow the validator codebase from ${js(gh+'solana-labs/solana','Solana Labs ↗')} to ${js(gh+'anza-xyz/agave','Anza’s Agave ↗')}. This is one lineage. Separate clients, programs and repositories outside these trees are excluded.</p><p>Every tracked file ending in .rs counts, including tests, examples, vendored files and generated code checked into Git. Blank lines are excluded from the line explorer. Comments and punctuation are included. “Hide symbol-only lines” keeps lines containing letters, numbers or underscores.</p></section>
  <section><h2>Attribution</h2><p>Default Git blame assigns a line to a commit, usually its most recent edit. It follows whole-file renames. We do not ignore whitespace or enable extra copy detection. The timestamps use the commit author’s clock in UTC. They are not a guarantee of when code was first written.</p>
- <p>Display names come from Git’s mailmap-aware author field, grouped without regard to case. We match “Anatoly Yakovenko” by name. The percentage displayed beside his count is his share of the snapshot, not a retention rate for everything he ever wrote. Aliases can split an identity and shared names can merge people. Bots are included. Icons in the ranking are generated from author names.</p><p>The commit count on Overview includes all commits reachable from the tag. Rankings count commits with surviving lines. The monthly chart groups lines by their last attributed change. The animated helix is a visual illustration. The four mini charts follow the indexed snapshots in version order with the selected point highlighted.</p></section>
+ <p>Display names come from Git’s mailmap-aware author field, grouped without regard to case. We match “Anatoly Yakovenko” by name. The percentage displayed beside his count is his share of the snapshot, not a retention rate for everything he ever wrote. Aliases can split an identity and shared names can merge people. Bots are included. Icons in the ranking are generated from author names.</p><p>The archive counts all reachable commits. Contributor profiles count commits with surviving lines. Snapshot charts use equal spacing between observations. They do not interpolate intermediate tags. Select the data table to see every value.</p></section>
  <section><h2>Line survival</h2><p>We match the original commit hash, path and source line number across two snapshots. Duplicate origins are paired one for one. The survival rate divides matches by the first snapshot’s nonblank line count. Two equal strings from different commits do not match. An edit can change ownership even if the algorithm stays the same.</p><p>For example, a surviving closing brace tells us about the file’s history, but very little about the logic. Line counts measure attribution. They cannot measure the value or full impact of a developer’s work.</p></section>
  <section><h2>Release diffs</h2><p>The release table compares neighboring stable semantic version tags. It switches repositories at v1.17.25. We exclude prerelease tags. The tag commit date may differ from the release announcement date. Patch branches can overlap, so version order may differ from chronological order.</p><p>Git diff counts physical lines, including blanks. A rewritten line counts once on each side. The first tag has no comparison. These deltas cannot be summed to estimate the amount of original code remaining.</p></section>
  <section><h2>Verify &amp; download</h2><p>Run these commands with a standard Git installation to check the selected tree and inspect one file.</p>
@@ -373,9 +306,10 @@ cd validator
 git rev-list --count ${r.sha}
 git ls-tree -r --name-only ${r.sha} | grep '\\.rs$'
 git blame --porcelain ${r.sha} -- ${info.tag==='v0.1.1'?'src/lib.rs':(info.tag==='v0.20.0'?'core/src/lib.rs':'runtime/src/bank.rs')}</pre>
- <p>All data is precomputed. Switching tags runs the analysis in this browser without a wallet. The full snapshot includes attribution runs and Rust source compressed as gzip JSON.</p>
+ <p>The first-patch series tracks 430 additions in commit 01359717, identified by the earliest author timestamp matching Yakovenko in the v4.3.0 ancestry. The archive records the original coordinate of every surviving addition. We exclude the tag before the patch when calculating survival.</p><p>All data is precomputed. Switching tags runs the analysis in this browser without a wallet. The full snapshot includes attribution runs and Rust source compressed as gzip JSON.</p>
  <div class="actions">${[['lines.gz','Line origins'],['text.gz','Rust text'],['summary.json','Summary']].map(([path,label])=>`<a class="btn" download="${tag}-${path}" href="./data/${tag}/${path}">${icon('export')} ${label}</a>`).join('')}</div>
- <p>${js('./assets/apache.txt','Apache 2.0 license')} · ${js(project+'/blob/main/README.md','Reproduction instructions ↗')}</p></section></article></div>`
+ <h2>Reading and replication</h2><p>Consult ${js('https://git-scm.com/docs/git-blame','Git blame')} for rename tracking, ${js('https://git-scm.com/docs/git-diff','Git diff')} for the file comparison rules and ${js('https://git-scm.com/docs/gitmailmap','Git mailmap')} for author grouping.</p>
+ <p><a download href="./data/metrics.json">All research tables (JSON)</a> · <a download href="./data/releases.json">645 release records (JSON)</a></p><p>${js('./assets/apache.txt' ,'Apache 2.0 license')} · ${js(project+'/blob/main/README.md','Reproduction instructions ↗')}</p></section></article></div>`
  $$('[data-section]').forEach(b=>b.onclick=()=>$('article').children[+b.dataset.section].scrollIntoView({behavior:'smooth'}))
 }
 

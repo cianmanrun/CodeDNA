@@ -6,6 +6,17 @@ An interactive history of Rust source in the Solana Labs and Agave validator lin
 
 **Entry point** — The complete application lives in `app/`. The repository root only redirects to that folder. Replace the root index with a separate introduction when ready. Link to `./app/` from that page. Keep the relative URLs in the application.
 
+## Journal edition
+
+The reading interface follows the layout of [Orb Economy](https://orbeconomy.com/). CodeDNA uses its own implementation, pixel diagrams, validator research and source data. The introduction at the domain root remains independent. Hash routes work on plain static hosting and preserve the selected snapshot in shareable links.
+
+- Overview, six chapters and the contents page give different paths through the study.
+- Twelve field guides and twelve paired notes include charts, downloadable datasets and commands for independent inspection.
+- The index of figures, glossary, note index and methods page serve as the reference desk.
+- The survival lab compares patch cohorts by original filename. Line explorer, contributor profiles and the release browser operate on the complete local datasets.
+
+The active journal is assembled by app/journal.js with app/writing.js, app/art.js and app/journal.css. The main router and data tools are in app/app.js. Edit the public handle and mint in app/token.js only once verified. Empty values render an unlinked X icon and CA TBA. These fields are static and are published with Pages.
+
 ## Run and publish
 
 Run `python -m http.server 8080 --bind 127.0.0.1` from this directory and visit http://127.0.0.1:8080/app/ in a current browser. Use HTTP for module imports and fetch. No build or external APIs are required. GitHub Pages can serve the root of main with .nojekyll. Use a host that serves .js as JavaScript and .gz as binary. The app also handles automatically decompressed responses.
@@ -18,7 +29,7 @@ Overview and Explorer count nonblank Rust lines, including braces, comments and 
 
 A separate first-commit measure traces the earliest author timestamp matching Yakovenko in the history of v4.3.0. The original patch 01359717 added 430 nonblank Rust lines. The snapshot generator checks each surviving original path and line number against that patch. This measure captures unchanged attribution and cannot prove whether an algorithm still exists after rewrites.
 
-Compare matches the multiset of originating commit, original path and original line number. It pairs duplicates one to one. A change of attribution may represent a move, formatting, rewriting or actual deletion. Release diffs include physical blank lines. Mini charts show the 12 tagged observations, equally spaced by snapshot. Author icons are deterministic name patterns. The moving double helix is illustrative.
+Compare matches the multiset of originating commit, original path and original line number. It pairs duplicates one to one. A change of attribution may represent a move, formatting, rewriting or actual deletion. Release diffs include physical blank lines. Charts use equal horizontal spacing by indexed release. Some series exclude the first snapshot because it predates the patch or has no baseline. Author icons use deterministic name patterns.
 
 ## Reproduce the data
 
@@ -33,6 +44,7 @@ python releases.py ../validator.git
 python blame.py ../validator.git ../cache v4.3.0 v4.5.2 v4.4.0 v4.2.0 v3.0.0 v2.0.0 v1.18.26 legacy/v1.14.0 legacy/v1.8.0 legacy/v1.0.0 legacy/v0.20.0 legacy/v0.1.1
 python indexer.py ../validator.git ../cache
 python summary.py ../validator.git
+python metrics.py
 python check.py
 ```
 
@@ -42,6 +54,8 @@ Set JOBS to limit concurrent git blame processes. Preserve the tag hashes in app
 
 ## Files
 
+- app/data/metrics.json combines the compact snapshot reports with per-year counts, original-file cohorts, matched origins and word-filter totals. Regenerate it with python metrics.py after updating the snapshots.
+
 - app/data/index.json contains snapshot statistics and immutable commit references.
 - app/data/releases.json contains adjacent Git diff --numstat -M50% results restricted to *.rs.
 - Each lines.gz is gzip JSON. The files, authors and commits arrays use zero-based indices. Each commit is [hash, author index, author time in UTC seconds, subject excerpt]. Each file has ordered blocks [first physical line, count, commit index, first original line, optional original path]. Line numbers are one-based.
@@ -49,5 +63,5 @@ Set JOBS to limit concurrent git blame processes. Preserve the tag hashes in app
 
 ## Credits
 
-Validator source extracts and attribution records are derived from [Solana Labs](https://github.com/solana-labs/solana) and [Agave](https://github.com/anza-xyz/agave). Source lines were split, serialized and compressed for research. Upstream notices are included in each version folder and the Apache License 2.0 is in app/assets/apache.txt. Geist and Geist Mono are distributed under the included font licenses. The public profile thumbnail and short quotation attribute the linked X post to @toly. No endorsement is implied.
+Validator source extracts and attribution records are derived from [Solana Labs](https://github.com/solana-labs/solana) and [Agave](https://github.com/anza-xyz/agave). Source lines were split, serialized and compressed for research. Upstream notices are included in each version folder and the Apache License 2.0 is in app/assets/apache.txt. The public profile thumbnail and short quotation attribute the linked X post to @toly. No endorsement is implied.
 

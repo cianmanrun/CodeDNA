@@ -5,6 +5,15 @@ base=Path(__file__).resolve().parent/'app/data'
 tags=json.loads((base/'index.json').read_bytes())
 releases=json.loads((base/'releases.json').read_bytes())
 assert len({r['v'] for r in releases})==len(releases)
+metrics=json.loads((base/'metrics.json').read_bytes())
+assert len(metrics)==len(tags)
+for j,m in enumerate(metrics):
+ assert sum(m['year'].values())==m['nonblank']
+ assert sum(x[1] for x in m['originalFiles'])==m['firstPatch']['left']==sum(x[1] for x in m['patchFiles'])
+ assert m['tolyWords']<=m['toly']<=m['nonblank']
+ assert m['words']<=m['nonblank']<=m['total']
+ if j: assert 0<=m['kept']<=min(m['nonblank'],metrics[j-1]['nonblank'])
+ assert m['fileCount']==next(t['files'] for t in tags if t['tag']==m['tag'])
 for s in tags:
  d=base/s['tag']
  assert any(r['v']==s['tag'] and r['sha']==s['sha'] for r in releases)
