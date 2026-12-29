@@ -1,3 +1,4 @@
+import {track} from './progress.js?v=1'
 import {plate,glyph} from './art.js?v=5'
 import {esc as e,num as n} from './data.js?v=7'
 import {read,manifest,check,recover,sha} from './edition-reader.js?v=1'
@@ -35,16 +36,16 @@ export async function archivePage(page,q,signal){
   const total=required.reduce((s,x)=>s+x.chunks,0)
   const count=entry.chunks
   const kind=index?'Incremental':'Full'
-  const state=verified?'Mainnet receipts available':'Awaiting publication'
-  reg.innerHTML=`<section class="vaultPlate">${strip('Solana mainnet',state)}
+  const state=verified?'Mainnet receipts available':index<2?'Receipts pending':'Prepared · publication not scheduled'
+  reg.innerHTML=`<div class="releaseMeter"></div><section class="vaultPlate">${strip('Edition '+id(index)+' · Solana mainnet',state)}
   <div class="archiveFlow">
-  ${[['repo','Source tree',n(meta.files.length)+' files'],['patch',kind+' package',size(entry.bytes)],['chip','Data fragments',n(entry.chunks)+' × ≤900 B'],['search','Mainnet audit',verified?'Receipts filed':'No proof yet']].map(([art,label,value])=>`<div>${plate(art)}<strong>${label}</strong><span>${value}</span></div>`).join('')}
+  ${[['repo','Source tree',n(meta.files.length)+' files'],['patch',kind+' package',size(entry.bytes)],['chip','Data fragments',n(entry.chunks)+' × ≤900 B'],['search','Mainnet audit',verified?'Receipts filed':index<2?'Index pending':'Not scheduled']].map(([art,label,value])=>`<div>${plate(art)}<strong>${label}</strong><span>${value}</span></div>`).join('')}
   </div>
-  <div class="archiveNote">${verified?'The publisher has supplied a transaction index. Recheck it against an archival RPC below.':'These packages are available from GitHub. The archive has no complete Solana mainnet proof for this edition. Fragment counts describe the write plan.'}</div></section>
+  <div class="archiveNote">${verified?'The publisher has supplied a transaction index. Recheck it against an archival RPC below.':'The meter counts successful, finalized transactions shared by the publisher and each archive address for editions 01 and 02. Full proof requires every fragment and a matching package hash. Later editions are listed separately.'}</div></section>
   <div class="archiveTitle"><h2>Edition register</h2><span>${list.length} edition${list.length>1?'s':''}</span></div>
   <p class="archiveIntro">Select an edition to inspect its files and verify the package. Each update carries the changed files and a reference to the preceding package.</p>
   <div class="editionRows">${list.map((x,i)=>`<a href="${link(i)}" ${i===index?'aria-current="page"':''}>
-   <b>${id(i)} · ${i?'Incremental':'Full archive'}</b><span>${date(x.timestamp)}</span><code>${x.commit.slice(0,8)}</code><span>${size(x.bytes)}</span><span>${hex.test(x.receipt)?'Receipt':'Prepared'}</span></a>`).reverse().join('')}</div>
+   <b>${id(i)} · ${i?'Incremental':'Full archive'}</b><span>${date(x.timestamp)}</span><code>${x.commit.slice(0,8)}</code><span>${size(x.bytes)}</span><span data-edition="${i}">${hex.test(x.receipt)?'Receipt':'Prepared'}</span></a>`).reverse().join('')}</div>
   <section class="archiveVerify">${strip('Verify edition '+id(index),'SHA-256')}
   <div class="archiveBody">
   <dl><dt>Source commit</dt><dd>${ext(git+'commit/'+entry.commit,entry.commit)}</dd>
@@ -84,6 +85,7 @@ export async function archivePage(page,q,signal){
   <p>${ext(git+'blob/main/ARCHIVE.md','Transport specification')} · ${ext(git+'blob/main/ledger.py','Solana reader')} · ${ext(git+'blob/main/archive.py','Source verifier')}</p></details>
   <h2>Scope of the record</h2><p>These editions preserve the GitRelic workspace, its analysis tools and the indexed Rust snapshots. The full upstream validator repositories, external services and the independently updated CA register are outside this record. Package times refer to Git commits. Only a transaction receipt can establish a Solana slot.</p>`
   reg.removeAttribute('aria-busy')
+  track($('.releaseMeter'),list,signal)
   const frag=$('#frag'),report=$('#fragRead')
   let seq=0
   const clear=()=>{seq++;report.textContent=''}

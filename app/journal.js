@@ -2,7 +2,7 @@ import {plate,bus,glyph,brand} from './art.js?v=4'
 import {records,exercises,chapters,glossary} from './writing.js?v=3'
 import {esc as e,num as n,pct,cohorts} from './data.js?v=7'
 import {token,bindAddress} from './token.js?v=6'
-import {archivePage} from './archive.js?v=1'
+import {archivePage} from './archive.js?v=2'
 const $=s=>document.querySelector(s)
 const pad=i=>String(i+1).padStart(2,'0')
 const guide=i=>'guide/'+records[i][0],note=i=>'notes/'+records[i][0]
