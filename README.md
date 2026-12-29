@@ -65,3 +65,4 @@ Set JOBS to limit concurrent git blame processes. Preserve the tag hashes in app
 
 Validator source extracts and attribution records are derived from [Solana Labs](https://github.com/solana-labs/solana) and [Agave](https://github.com/anza-xyz/agave). Source lines were split, serialized and compressed for research. Upstream notices are included in each version folder and the Apache License 2.0 is in app/assets/apache.txt. The public profile thumbnail and short quotation attribute the linked X post to @toly. No endorsement is implied.
 
+The GitRelic header, footer and favicon use the transparent vector mark. The square PNG is a browser rendering of the same vector for social previews and Apple touch icons. The original supplied artwork stays in assets/GitRelic.png. [Jersey 15](https://fonts.google.com/specimen/Jersey+15) is served locally under the bundled SIL Open Font License.

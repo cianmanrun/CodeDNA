@@ -1,4 +1,4 @@
-import {plate,bus,glyph,brand} from './art.js?v=3'
+import {plate,bus,glyph,brand} from './art.js?v=4'
 import {records,exercises,chapters,glossary} from './writing.js?v=3'
 import {esc as e,num as n,pct,cohorts} from './data.js'
 import {token} from './token.js'

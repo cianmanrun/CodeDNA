@@ -13,8 +13,11 @@ with sync_playwright() as pw:
   p.goto(base)
   p.wait_for_selector('.system')
   assert p.title().startswith('GitRelic')
-  assert p.locator('header .brand img').evaluate('(img)=>img.decode().then(()=>img.naturalWidth===1220)')
-  assert p.locator('link[rel=icon]').get_attribute('href')=='assets/GitRelic.png'
+  assert p.locator('header .brand img').evaluate('(img)=>img.decode().then(()=>img.naturalWidth===650)')
+  assert p.locator('link[rel=icon]').get_attribute('href')=='assets/gitrelic-mark.svg'
+  p.evaluate('document.fonts.ready')
+  assert p.locator('header .brand span').inner_text()=='GitRelic'
+  assert p.evaluate("""document.fonts.check('40px "Jersey 15"')""")
   routes=p.evaluate("async()=>Object.keys((await import('./journal.js')).sections)")
   routes+=['overview','methods','contributors','lines','releases']
   assert len(routes)==40
