@@ -1,5 +1,5 @@
-import {Journal,sections} from './journal.js?v=6'
-import {read,trim,esc as e,num as n,pct,day,cohorts,authors,who,origins} from './data.js'
+import {Journal,sections} from './journal.js?v=7'
+import {read,trim,esc as e,num as n,pct,day,cohorts,authors,who,origins} from './data.js?v=7'
 const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q))
 const paths={
  arrow:'M4 12h15m-6-6 6 6-6 6',ext:'M6 18 18 6M7 6h11v11',back:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',down:'M6 9l6 6 6-6',
@@ -52,6 +52,7 @@ function ident(s){
 function pending(text){$main.innerHTML=`<div class="loading">${e(text)}…</div>`}
 function message(x){$main.innerHTML=`<div class="loading">This snapshot could not be read. ${e(x.message)} <button class="btn" id="retry">Try again</button></div>`;$('#retry').onclick=()=>location.reload()}
 async function render(){
+ if(!index)return
  const turn=++session
  dlg.close()
  let [page,query]=(location.hash.slice(2)||'overview').split('?')
@@ -89,7 +90,7 @@ Promise.all([read('index.json'),read('releases.json'),read('metrics.json')]).the
 
 
 function paging(total,number,limit){
- const pages=Math.max(1,Math.ceil(total/limit)),page=Math.max(1,Math.min(pages,number||1))
+ const pages=Math.max(1,Math.ceil(total/limit)),page=Math.max(1,Math.min(pages,Math.trunc(number)||1))
  let nums=Array.from(new Set([1,page-1,page,page+1,pages])).filter(x=>x>0&&x<=pages)
  return {page,first:(page-1)*limit,html:`<div class="pager"><span>${n(total)} results</span><div><button data-p="${page-1}" aria-label="Previous page" ${page===1?'disabled':''}>${icon('back')}</button>${nums.map((i,j)=>(j&&i>nums[j-1]+1?'<span>…</span>':'')+`<button data-p="${i}" ${i===page?'aria-current="page"':''}>${i}</button>`).join('')}<button data-p="${page+1}" aria-label="Next page" ${page===pages?'disabled':''}>${icon('right')}</button></div></div>`}
 }
@@ -106,8 +107,9 @@ function remember(params){
 }
 function noResults(){return `<div class="empty"><h3>No matches in this snapshot</h3><p>Try a different filter or search term.</p>${more('Reset filters',href(tab))}</div>`}
 function detail(db,text,i,l){
+ if(!Number.isSafeInteger(l)||l<1||!db.blocks[i])return tell("Line not found in this snapshot")
  let group=db.blocks[i].find(([x,y])=>x<=l&&x+y>l)
- if(!group)return
+ if(!group)return tell("Line not found in this snapshot")
  const [a,len,k,source,old=db.files[i]]=group,[sha,aid,t,subject]=db.commits[k],file=db.files[i],name=db.authors[aid]
  const lower=Math.max(1,l-6),original=source+l-a
  const fmtPath=f=>f.split('/').map(encodeURIComponent).join('/')
@@ -123,16 +125,22 @@ function detail(db,text,i,l){
  <div class="actions">${js(target,'View on GitHub '+icon('ext'),'btn')}<button id="copyLine" class="btn">${icon('copy')} Copy line link</button></div>`
  dlg.querySelector('.dismiss').onclick=()=>dlg.close()
  $('#copyLine').onclick=()=>copy(link)
+ dlg.dataset.returnHash=location.hash
+ history.replaceState(null,'',link)
+ dlg.dataset.focusHash=location.hash
  dlg.showModal()
  dlg.scrollTop=0
 }
-dlg.addEventListener('close',()=>{if(tab==='lines'&&!dlg.open&&location.hash.includes('&line='))history.replaceState(null,'',location.hash.replace(/&line=\d+/g,''))})
+dlg.addEventListener('close',()=>{
+ if(!dlg.open&&location.hash===dlg.dataset.focusHash&&dlg.dataset.returnHash)
+  history.replaceState(null,'',dlg.dataset.returnHash)
+})
 function lines(db,text){
  const byName=[...db.authors].sort((a,b)=>a.localeCompare(b))
  const dates=Array.from(new Set(db.commits.map(x=>day(x[2]).slice(0,7)))).sort()
  let periods=[]
  for(let d of dates){if(!periods.some(x=>x[0]===d.slice(0,4)))periods.push([d.slice(0,4),d.slice(0,4)]);periods.push([d,'  '+datestr(d)])}
- const defaultFile=q.get('file')||''
+ const defaultFile=q.get('file')||'',origin=q.get('origin')||''
  $main.innerHTML=head('Line explorer','Search the source, select any line and follow its history back to Git.',exportBtn()+shareBtn())+`<div class="panel listing">
  <div class="controls">${input('needle','Search Rust, paths or commit IDs',q.get('search'))}
  ${sel('author',[['','All authors'],...byName.map(a=>[a,a])],q.get('author'),'Filter author')}
@@ -141,9 +149,10 @@ function lines(db,text){
  </div>
  <div class="pills"><label><input type="checkbox" id="words" ${q.has('words')?'checked':''}> Hide symbol-only lines</label>
  ${defaultFile?`<a class="pill" href="${href('lines')}">${e(defaultFile)} ×</a>`:''}
+ ${origin?`<a class="pill" href="${href('lines',{search:q.get('search')||''})}">Original path · ${e(origin)} ×</a>`:''}
  <a class="plain" href="${href('lines')}">Clear filters</a></div><div id="table"></div></div>`
  let sorted=[],fileFilter=defaultFile
- db.blocks.forEach((list,i)=>{if(!fileFilter||db.files[i]===fileFilter)for(const row of list)sorted.push([i,row])})
+ db.blocks.forEach((list,i)=>{if(!fileFilter||db.files[i]===fileFilter)for(const row of list)if(!origin||(row[4]||db.files[i])===origin)sorted.push([i,row])})
  let oldSort='',found=[],exporting=false
  function paint(page){
   const author=$('#author').value,period=$('#period').value,sort=$('#order').value,search=$('#needle').value.trim().toLowerCase(),words=$('#words').checked
@@ -167,7 +176,7 @@ function lines(db,text){
    }
   }
   let pg=paging(found.length,page,18)
-  remember({author,date:period,search,sort:sort==='old'?'':sort,words:words?'1':'',file:fileFilter,p:pg.page})
+  remember({origin,author,date:period,search,sort:sort==='old'?'':sort,words:words?'1':'',file:fileFilter,p:pg.page})
   $('#download').disabled=exporting||!found.length
   if(!found.length){$('#table').innerHTML=noResults();return}
   $('#table').innerHTML=`<div class="row result"><span><b>${n(found.length)}</b> surviving lines</span><span>${e(author||moduleName(tag))} · ${pct(found.length,info.nonblank)} of snapshot</span></div><div class="linefeed">${found.slice(pg.first,pg.first+18).map(key=>{
@@ -203,7 +212,7 @@ function lines(db,text){
   }finally{exporting=false;button.innerHTML=label;button.disabled=!found.length}
  }
  paint(+q.get('p'))
- if(q.has('line')&&fileFilter&&db.files.includes(fileFilter))detail(db,text,db.files.indexOf(fileFilter),+q.get('line'))
+ if(q.has('line'))detail(db,text,db.files.indexOf(fileFilter),+q.get('line'))
 }
 function contributors(db){
  const all=authors(db),by=q.get('author'),selected=all.find(x=>x.name===by)

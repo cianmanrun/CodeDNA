@@ -1,6 +1,6 @@
 import {plate,bus,glyph,brand} from './art.js?v=4'
 import {records,exercises,chapters,glossary} from './writing.js?v=3'
-import {esc as e,num as n,pct,cohorts} from './data.js'
+import {esc as e,num as n,pct,cohorts} from './data.js?v=7'
 import {token,bindAddress} from './token.js?v=6'
 const $=s=>document.querySelector(s)
 const pad=i=>String(i+1).padStart(2,'0')
@@ -11,7 +11,7 @@ const refs=['notes','figures','glossary','methods']
 const art=['terminal','patch','files','search','branch','book','graph','repo','files','patch','branch','graph']
 export const sections={...Object.fromEntries(chapters.map(([id,t])=>[id,t])),...Object.fromEntries(records.flatMap((x,i)=>[[guide(i),x[1]],[note(i),x[1]]])),lab:'Survival lab',notes:'Research notes',figures:'List of figures',glossary:'Terms and notation',contents:'Contents'}
 const strip=(left,right='')=>`<div class="strip"><b>${left}</b><span>${right}</span></div>`
-const tbl=(heads,body)=>`<div class="scroll"><table><thead><tr>${heads.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body.map(row=>`<tr>${row.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+const tbl=(heads,body,kind="")=>`<div class="scroll ${kind}"><table><thead><tr>${heads.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body.map(row=>`<tr>${row.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
 const point=(i,a,prior,d)=>[
  [a.toly,a.tolyFiles],[a.firstPatch.left,430-a.firstPatch.left],[a.tolyFiles,a.fileCount],[a.nonblank,a.words],
  [a.authors,a.solo],[a.year['2018']||0,a.nonblank-(a.year['2018']||0)],[a.top10,a.nonblank-a.top10],[a.commits,a.attributed],
@@ -29,7 +29,10 @@ function tokenbox(){
  return `<span class="identity">${token.x?`<a aria-label="GitRelic on X" href="https://x.com/${encodeURIComponent(token.x)}" target="_blank" rel="noopener">${Xmark}</a>`:`<span aria-label="GitRelic X account pending" title="X account not announced">${Xmark}</span>`}
  <button type="button" id="ca" class="ca" aria-live="polite" disabled>CA  TBA</button></span>`
 }
+let chartResize
 export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,sel,toly,project,copy,save,fmt,day,who}){
+ chartResize?.abort()
+ chartResize=new AbortController()
  const k=metrics.findIndex(s=>s.tag===tag),a=metrics[k],p=a.firstPatch
  const link=(to,label=pages[to],params={},v=tag)=>`<a href="${href(to,params,v)}">${label}</a>`
  const top=tab==='overview',ci=chapters.findIndex(c=>c[0]===tab),gi=records.findIndex((_,i)=>guide(i)===tab),ni=records.findIndex((_,i)=>note(i)===tab)
@@ -58,7 +61,7 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
  function pipeline(){
   let surviving=k?`${p.left} lines`:'Predates patch'
   return `<section class="system">${strip('How GitRelic works',`<span class="long">One patch through </span>${version.replace('id="version"','id="quickVersion"')}`)}
-  <div class="inset">${flow([['repo','Git history',n(a.commits)+' commits',href('releases')],['patch','First patch','430 lines',href(guide(1))],['terminal','Git blame',n(a.nonblank)+' lines',href('lines')],['branch','Toly’s authorship',n(a.toly)+' lines',href('contributors',{author:who})],['search','Patch survivors',surviving,k?href('lines',{search:p.sha}):href(note(1))]],['Select','Trace','Filter','Match'])}
+  <div class="inset">${flow([['repo','Git history',n(a.commits)+' commits',href('releases')],['patch','First patch','430 lines',href(guide(1))],['terminal','Git blame',n(a.nonblank)+' lines',href('lines')],['branch','Toly’s authorship',n(a.toly)+' lines',a.toly?href('contributors',{author:who}):href(note(0))],['search','Patch survivors',surviving,k?href('lines',{search:p.sha}):href(note(1))]],['Select','Trace','Filter','Match'])}
   <div class="ledger"><div>${bus}<b>Solana source history</b><span>Trace Anatoly Yakovenko’s first Rust patch from March 2018 to the selected release.</span></div>
   <div>First patch survival <strong>${k?`${p.left} ÷ 430 = ${pct(p.left,430)}`:'Before Mar 7, 2018'}</strong></div></div></div></section>`
  }
@@ -81,9 +84,9 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
  function chart(i,side=0){
   const rows=data(i),values=rows.map(z=>z[1+side])
   const max=Math.max(...values),unit=10**Math.floor(Math.log10(max)),top=Math.ceil(max/unit*2)*unit/2
-  const mobile=innerWidth<650,W=mobile?510:870,H=mobile?300:268,L=mobile?64:55,X=j=>L+(W-L-36)*j/(rows.length-1),Y=v=>H-42-(H-80)*v/top
+  const mobile=innerWidth<=740,W=mobile?510:870,H=mobile?300:268,L=mobile?64:55,X=j=>L+(W-L-36)*j/(rows.length-1),Y=v=>H-42-(H-80)*v/top
   const format=v=>v>=1000?+(v/1000).toFixed(1)+'k':+v.toFixed(2)
-  const selected=rows.findIndex(z=>z[0]===tag),hi=selected<0?rows.length-1:selected
+  const hi=rows.findIndex(z=>z[0]===tag)
   return `<svg class="plot" viewBox="0 0 ${W} ${H}" role="group" aria-label="${figHead(i,side)} by release">
   ${[0,1,2,3,4].map(j=>`<path d="M${L} ${Y(top*j/4)}H${W-18}" stroke="${j?'#303030':'#777'}"/><text x="${L-9}" y="${Y(top*j/4)+4}" text-anchor="end">${format(top*j/4)}</text>`).join('')}
   <path d="M${L} ${Y(values[0])}${values.slice(1).map((v,j)=>'H'+X(j+1)+'V'+Y(v)).join('')}" fill="none" stroke="white"/>
@@ -156,7 +159,7 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
  function onward(ids,j){
   return `<div class="onward">${j?link(ids[j-1],'‹ '+pages[ids[j-1]]):link('overview','‹ Overview')}${j+1<ids.length?link(ids[j+1],pages[ids[j+1]]+' ›'):link('contents','Contents ›')}</div>`
  }
- function list(ids){return tbl(['Subject','Section','Figure'],ids.map(i=>[`${link(note(i),records[i][9])}<small>${records[i][10]}</small>`,link(guide(i),records[i][1]),link(note(i),'Fig. '+pad(i),{figure:i+1})]))}
+ function list(ids){return tbl(['Subject','Section','Figure'],ids.map(i=>[`${link(note(i),records[i][9])}<small>${records[i][10]}</small>`,link(guide(i),records[i][1]),link(note(i),'Fig. '+pad(i),{figure:i+1})]),'noteIndex')}
  function margin(ids){return `<section class="desk">${strip('Questions in the margins',ids.length+' related notes')}${list(ids)}</section>`}
  function spark(i){
   let points=data(i).slice(-6),max=Math.max(...points.map(x=>x[1]))
@@ -197,7 +200,8 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
  }
  function companion(i){
   const rows=data(i)
-  const ref=rows.find(row=>row[0]===tag)||rows.at(-1)
+  const ref=rows.find(row=>row[0]===tag)
+  if(!ref)return `<h2>Across the archive</h2><p>${tag} has no baseline for this comparison. Start at ${link(note(i),rows[0][0],{},rows[0][0])}.</p>`
   const large=[1,2].map(z=>rows.reduce((x,y)=>x[z]>=y[z]?x:y))
   return `<h2>Across the archive</h2>
   <p>Among the ${rows.length} observations, the highest value for “${records[i][4]}” is ${n(large[0][1])}${i===11?'%':''} at ${link(note(i),large[0][0],{},large[0][0])}. The second series reaches ${n(large[1][2])}${i===11?'%':''} at ${link(note(i),large[1][0],{},large[1][0])}. Ties show the earliest indexed version.</p>
@@ -214,12 +218,12 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
  }
  function field(i){
   let row=records[i],values=data(i).find(x=>x[0]===tag)
-  const alt=values||data(i).at(-1),head=values?tag:alt[0]
+  const alt=values||data(i)[0],head=alt[0]
   const [x,y]=alt.slice(1),max=Math.max(x,y,1)
   const display=z=>n(z)+(i===11?'%':'')
-  const route=[href('releases'),href('methods'),href(note(i)),href('figures')]
+  const route=['releases','methods',note(i),'figures'].map(id=>href(id,{},head))
   return `<h1>${row[2]}</h1><p>${row[6]}</p>
-  <section class="map">${strip(row[3],link(note(i),'Fig. '+pad(i)))}${flow([['repo','Snapshot',head,route[0]],['terminal','Source',i===9?'Git diff':'Git blame',route[1]],[art[i],row[4],display(x),route[2]],['graph',row[5],display(y),route[3]]],['Read','Count','Compare'],true)}
+  <section class="map">${strip(row[3],link(note(i),'Fig. '+pad(i)))}${flow([['repo',values?'Snapshot':'First observation',head,route[0]],['terminal','Source',i===9?'Git diff':'Git blame',route[1]],[art[i],row[4],display(x),route[2]],['graph',row[5],display(y),route[3]]],['Read','Count','Compare'],true)}
   <div class="twins"><div>${[x,y].map((v,z)=>`<div>${row[4+z]}<i><b style="width:${v/max*100}%"></b></i>${display(v)}</div>`).join('')}</div><span>${observation(i)}</span></div>
   <div class="barlinks">${link(note(i),glyph(5)+'Data table',{figure:i+1,open:'table'})}${link('methods',glyph(10)+'Method')}<button data-share>${glyph(14)}Copy link</button></div>
   <div class="file">${glyph(15)}<button data-file="${i}">${row[0]}.csv</button> <small>CSV</small> ${data(i).length} rows</div></section>
@@ -239,10 +243,10 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
  function reference(){
   if(tab==='glossary')return `<h1>Terms and notation</h1><p>Reading a Git history involves three different locations. There is the line you can see today, the row recorded in its original patch and the position where the same code appears in a later tag.</p><label class="lookup">Find a term <input id="lookup" type="search" placeholder="Try origin or patch"></label><div id="terms"></div><h2>Notation</h2>${tbl(['Symbol','Meaning'],[['A, B','Starting and ending line populations'],['M','Paired line origins'],['A − M','Unmatched earlier rows'],['B − M','Unmatched later rows'],['M ÷ A','Fraction surviving the interval']])}<p>${labLink} · ${link('methods')}</p>`
   if(tab==='contents')return `<h1>Contents</h1><p>${link('overview','Opening question')} · ${link('figures')} · ${link('glossary')} · ${link('methods')}</p><h2>Chapters</h2>${tbl(['No.','Chapter','Question'],chapters.map(([id,t,h],i)=>[pad(i),link(id),h]))}<h2>Research tools</h2><p>${tools.map(t=>link(t)).join(' · ')}</p>${guidance()}<h2>Research notes</h2>${list(records.map((_,i)=>i))}`
-  if(tab==='figures')return `<h1>List of figures</h1><p>Each figure opens at the selected snapshot. Use the series selectors to change the vertical measure, or download the two series together. The final two columns here show values for ${tag}.</p>${groups.map((g,j)=>`<h2>${g}</h2>${tbl(['Figure','Measure','First series','Second series','Download'],records.slice(j*4,j*4+4).map((t,z)=>{
+  if(tab==='figures')return `<h1>List of figures</h1><p>Each figure opens at the selected snapshot. Use the series selectors to change the vertical measure, or download the two series together. Both measures show values for ${tag}.</p>${groups.map((g,j)=>`<h2>${g}</h2>${tbl(['Figure','Measure','First series','Second series','Download'],records.slice(j*4,j*4+4).map((t,z)=>{
    const i=j*4+z,v=data(i).find(x=>x[0]===tag)
-   return [link(note(i),'Fig. '+pad(i),{figure:i+1}),t[3]+'<small>'+t[13]+'</small>',...[0,1].map(h=>figHead(i,h)+'<small>'+(v?n(v[h+1]):'Before comparison')+'</small>'),`<button data-file="${i}">CSV</button>`]
-  }))}`).join('')}<h2>Chart conventions</h2><p>Points are separated by release order, regardless of elapsed time. Steps connect observed values and do not identify the exact commits where a change occurred. The physical diff series uses each plotted tag’s preceding stable release.</p><p>${link('methods')} · ${link('notes')}</p>`
+   return [link(note(i),'Fig. '+pad(i),{figure:i+1}),t[3]+'<small>'+t[13]+'</small>',...[0,1].map(h=>figHead(i,h)+'<small>'+(v?n(v[h+1]):'Before comparison')+'</small>'),`<button data-file="${i}" aria-label="Download figure ${pad(i)} CSV">CSV</button>`]
+   }),'figureIndex')}`).join('')}<h2>Chart conventions</h2><p>Points are separated by release order, regardless of elapsed time. Steps connect observed values and do not identify the exact commits where a change occurred. The physical diff series uses each plotted tag’s preceding stable release.</p><p>${link('methods')} · ${link('notes')}</p>`
   return `<h1>Research notes</h1><p>Twelve observations from the Solana and Agave repositories. Each begins with a question, follows one measurement through the release history and ends with a check you can repeat.</p>${groups.map((g,j)=>`<h2>${g}</h2>${list([0,1,2,3].map(x=>x+j*4))}`).join('')}<h2>Read by release</h2>${tbl(['Snapshot','Nonblank Rust lines','Toly’s rows'],metrics.map(m=>[link('overview',m.tag,{},m.tag),n(m.nonblank),n(m.toly)]))}`
  }
 
@@ -269,7 +273,7 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
    const csv=list.map(([l,fn])=>[l,...rows.map(fn),fn(rows[1])-fn(rows[0])])
    const hd=['Metric',s.value,f.value,'Net change']
    $('#computed').innerHTML=`<h2>${n(val(rows[0]))} → ${n(val(rows[1]))} patch lines</h2>${tbl(hd,csv.map(([l,...v])=>[l,...v.map(n)]))}
-   <div class="barlinks">${rows.map(x=>link('lines',x.tag+' patch',{search:p.sha},x.tag)).join(' ')}<button id="labcsv">Export CSV</button></div>`
+   <div class="barlinks">${rows.map(x=>link('lines',x.tag+' patch',{search:p.sha,...(part.value==='all'?{}:{origin:part.value})},x.tag)).join(' ')}<button id="labcsv">Export CSV</button></div>`
    $('#labcsv').onclick=()=>save('experiment-'+part.value.replace('/','-')+'-'+text.value,[hd,...csv])
   }
   fields.forEach(el=>el.onchange=run)
@@ -312,6 +316,7 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
     if(q.get('open')===btn.dataset.open&&+q.get('figure')===i+1)btn.click()
    })
    draw()
+   matchMedia('(max-width:740px)').addEventListener('change',draw,{signal:chartResize.signal})
    if(+q.get('figure')===i+1)requestAnimationFrame(()=>fig.scrollIntoView({block:'center'}))
   })
   if($('#peer')){
@@ -336,7 +341,7 @@ export function Journal({tag,tab,q,r,pages,metrics,releases,info,js,href,root,se
     btns.forEach(b=>b.setAttribute('aria-pressed',b===btn))
     const rows=btn.dataset.age==='year'?Object.entries(a.year):cohorts(a)
     const max=Math.max(...rows.map(x=>x[1]))
-    $('#ages').innerHTML=rows.map(([d,y])=>`<a title="${d} · ${n(y)} lines" aria-label="${d} · ${n(y)} lines" style="height:${100*y/max}%" href="${href('lines',{date:d})}"></a>`).join('')
+    $('#ages').innerHTML=rows.map(([d,y])=>!y?`<span title="${d} · No surviving lines"></span>`:`<a title="${d} · ${n(y)} lines" aria-label="${d} · ${n(y)} lines" style="height:${100*y/max}%" href="${href('lines',{date:d})}"></a>`).join('')
    })
    btns[0].click()
   }

@@ -18,7 +18,7 @@ with sync_playwright() as pw:
   p.evaluate('document.fonts.ready')
   assert p.locator('header .brand span').inner_text()=='GitRelic'
   assert p.evaluate("""document.fonts.check('40px "Jersey 15"')""")
-  routes=p.evaluate("async()=>Object.keys((await import('./journal.js')).sections)")
+  routes=p.evaluate("async()=>Object.keys((await import('./journal.js?v=7')).sections)")
   routes+=['overview','methods','contributors','lines','releases']
   assert len(routes)==40
   def check():
@@ -43,6 +43,10 @@ with sync_playwright() as pw:
   p.wait_for_selector('.stage:has-text("2,709")')
   p.select_option('#quickVersion','v4.3.0')
   p.wait_for_selector('.stage:has-text("2,830")')
+  p.set_viewport_size({'width':768,'height':940})
+  p.evaluate('document.fonts.ready')
+  assert p.evaluate("new Set([...document.querySelectorAll('.stage i')].map(x=>x.offsetTop)).size===1")
+  p.set_viewport_size({'width':w,'height':940})
   if w<800:
    p.click('#menu')
    p.click('#drawer a[href*="glossary"]')
@@ -54,6 +58,8 @@ with sync_playwright() as pw:
   for route in routes:
    ready={'contributors':'.ranks','lines':'.sourceRow','releases':'.compareStats'}.get(route,'h1')
    visit(route,ready)
+   if route in ('figures','notes') and w<800:
+    assert p.evaluate("Array.from(document.querySelectorAll('.figureIndex,.noteIndex')).every(t=>t.scrollWidth<=t.clientWidth+1)")
    if route.startswith('notes/'):
     p.click('[data-side="1"]')
     p.click('[data-open="method"]')
@@ -66,6 +72,9 @@ with sync_playwright() as pw:
     assert '94 → 30' in p.inner_text('#computed')
     p.click('#invert')
     assert '30 → 94' in p.inner_text('#computed')
+    p.locator('#computed a').first.click()
+    p.wait_for_selector('.result b:text-is("30")')
+    assert 'origin=src%2Fresult.rs' in p.url
   print(w,len(routes),'routes passed',flush=True)
   assert '543,314' in p.inner_text('.compareStats')
   p.click('#swap');p.click('#compare')
@@ -75,12 +84,22 @@ with sync_playwright() as pw:
   visit('overview')
   p.locator('.stage a').last.click()
   p.wait_for_selector('.result b:text-is("51")')
+  source_list=p.url
   p.locator('.sourceRow').first.click()
   p.wait_for_selector('.focusline')
   assert '/blob/' in p.locator('dialog a.btn').first.get_attribute('href')
+  assert '&line=' in p.url
   p.click('.dismiss')
+  p.wait_for_url(source_list)
   p.locator('[data-p="2"]').first.click()
   assert 'p=2' in p.url
+  visit('lines?file=runtime%2Fsrc%2Fbank.rs&line=4026','.result')
+  p.wait_for_selector('.focusline')
+  assert 'line=4026' in p.url
+  p.reload()
+  p.wait_for_selector('.focusline')
+  assert p.inner_text('.focusline span')=='4026'
+  p.keyboard.press('Escape')
   visit('contributors','.ranks')
   p.fill('#find','toly')
   p.wait_for_selector('.pager span:text("1 results")')
@@ -97,6 +116,9 @@ with sync_playwright() as pw:
   p.wait_for_selector('.empty')
   visit('overview?v=v0.1.1')
   assert 'Predates patch' in p.inner_text('.flow')
+  assert 'author=' not in p.locator('.stage a').nth(3).get_attribute('href')
+  p.click('[data-age="month"]')
+  assert p.locator('#ages a[style="height:0%"]').count()==0
   check()
   p.close()
  b.close()

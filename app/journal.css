@@ -41,7 +41,7 @@ header{border-bottom:1px solid var(--rule);gap:23px;padding-bottom:12px}
 #quickVersion{padding:0;background:#1c1c1c;border:0;font:inherit;color:#fff}
 .inset{padding:10px 22px 0}
 .flow{display:flex;justify-content:space-between;position:relative;align-items:flex-start;font:15px var(--sans);text-align:center}
-.stage{position:relative;width:15%;min-width:0}
+.stage{position:relative;width:15%;min-width:0;align-self:stretch}
 .stage>a,.stage>div{display:block;text-decoration:none}
 .stage>a:hover b{text-decoration:underline}
 .stage b{font:700 17px/22px var(--sans);display:block;margin-top:5px}
@@ -154,6 +154,7 @@ td:first-child,td:last-child{white-space:nowrap}
 .twins b{display:block;height:6px;background:#ccc}
 .twins span{padding-left:24px}
 #ages{height:155px;margin:16px 0;display:flex;align-items:flex-end;gap:2px}
+#ages span{flex:1}
 #ages a{background:#bbb;flex:1;min-height:2px}
 #ages a:hover{background:white}
 .labFields{gap:18px;margin:18px 0}
@@ -302,3 +303,26 @@ dialog{padding:14px}
  header:has(#ca:enabled) .brand{font-size:27px;gap:4px}
  header:has(#ca:enabled) .ca{padding:4px 3px}
 }
+
+@media(min-width:741px) and (max-width:895px){
+ .system .stage b{min-height:44px;display:grid;align-content:center}
+}
+@media print{
+ .opening h2 a,.stage:last-child span,.figure .bar span,.file small,.caption,.guideRow b,.trail small,.over,.lineIntro a{color:#171717!important}
+ .stage>i:after{background:black;border-color:black}
+}
+
+@media screen and (max-width:740px){
+ :is(.figureIndex,.noteIndex) :is(table,tbody){display:block}
+ :is(.figureIndex,.noteIndex) thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ :is(.figureIndex,.noteIndex) tr{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;padding:14px 9px;border-top:1px solid var(--rule)}
+ :is(.figureIndex,.noteIndex) :is(td,small){white-space:normal;min-width:0;overflow-wrap:anywhere;padding:0;border:0}
+ .figureIndex td:nth-child(2),.noteIndex td:first-child{grid-column:1/-1;font-weight:700}
+ .figureIndex td:nth-child(2) small,.noteIndex td:first-child small{font-weight:400;color:#bbb;line-height:1.5}
+ .figureIndex td:nth-child(3),.figureIndex td:nth-child(4){font-size:13px;color:#bbb}
+ .figureIndex td:nth-child(n+3) small{font:15px var(--mono);color:white}
+ .figureIndex td:last-child{grid-row:1;grid-column:2}
+ :is(.figureIndex,.noteIndex) td:last-child{text-align:right}
+ .figureIndex button{padding:4px 0 4px 10px;margin:-4px 0}
+}
+@media print{td small{color:#333}}

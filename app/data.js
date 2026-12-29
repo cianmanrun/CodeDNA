@@ -1,4 +1,4 @@
-﻿const cache=new Map()
+const cache=new Map()
 export function read(file){
  if(!cache.has(file)){
   cache.set(file,fetch('./data/'+file).then(async r=>{
@@ -35,10 +35,11 @@ export function authors(db){
  return a.sort((x,y)=>y.total-x.total)
 }
 export function cohorts(s){
- const dates=Object.keys(s.months),start=+dates[0].slice(0,4),last=dates.at(-1)
+ const dates=Object.keys(s.months).sort(),start=+dates[0].slice(0,4),last=dates.at(-1)
  let m=[]
  for(let y=start;y<=+last.slice(0,4);y++)for(let i=1;i<=12;i++){
   let id=y+'-'+String(i).padStart(2,'0')
+  if(id<dates[0])continue
   if(id>last)break
   m.push([id,s.months[id]||0])
  }
