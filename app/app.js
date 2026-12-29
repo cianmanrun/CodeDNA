@@ -1,4 +1,4 @@
-import {Journal,sections} from './journal.js?v=4'
+import {Journal,sections} from './journal.js?v=5'
 import {read,trim,esc as e,num as n,pct,day,cohorts,authors,who,origins} from './data.js'
 const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q))
 const paths={
